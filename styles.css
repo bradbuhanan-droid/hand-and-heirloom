@@ -558,3 +558,7 @@ a.btn { text-decoration: none; display: inline-block; }
   .edit-photo-actions { grid-column: 1 / -1; }
   .lb-nav { font-size: 44px; padding: 10px; }
 }
+@media (max-width: 900px) {
+  .nav:not(.open) a.nav-cta { display: none; }
+  .nav.open a.nav-cta { display: block; width: 100%; text-align: center; margin-bottom: 8px; }
+}
