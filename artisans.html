@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>For Artisans — Hand &amp; Heirloom Co.</title>
   <meta name="description" content="Master upholsterers: join Hand & Heirloom Co.. Commissions suited to your craft, with scheduling and freight handled for you.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -83,6 +85,7 @@
         <div class="field"><label for="g-years">Years at the bench</label><input id="g-years" type="number" min="0" required></div>
         <div class="field field-wide"><label for="g-email">Email</label><input id="g-email" type="email" required></div>
         <div class="field field-wide"><label for="g-craft">Tell us about your craft</label><textarea id="g-craft" rows="3"></textarea></div>
+        <p class="preview-note field-wide"><strong>Preview site.</strong> Applications aren't sent to our artisan relations team yet, and nothing you enter here is stored.</p>
         <button class="btn btn-solid field-wide" type="submit">Request an invitation</button>
       </form>
     </section>

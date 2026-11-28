@@ -43,7 +43,7 @@
         .sort((x, y) => x.name.localeCompare(y.name));
       $("#dir-status").innerHTML = `<strong>${list.length}</strong> ${list.length === 1 ? "artisan" : "artisans"}`;
       dir.innerHTML = list.length ? list.map((a, i) => `
-        <a class="dir-card" href="provider.html?id=${a.id}" style="animation-delay:${i * 0.05}s">
+        <a class="dir-card" href="provider.html?id=${a.id}">
           <div class="dir-cover ${a.fabric}">
             ${a.gallery[0] ? `<img src="${attr(a.gallery[0].src)}" alt="${esc(a.gallery[0].caption || "")}" loading="lazy">` : ""}
             <span class="dir-count">${a.gallery.length} photos</span>
@@ -58,6 +58,7 @@
             </div>
           </div>
         </a>`).join("") : `<p class="empty">No artisans match that search.</p>`;
+      $$(".dir-card", dir).forEach((c, i) => (c.style.animationDelay = i * 0.05 + "s"));
     }
     $("#dir-search").addEventListener("input", renderDir);
     renderDir();

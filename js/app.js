@@ -18,8 +18,17 @@
   const edits = HH.loadProfileEdits();
   HH.artisans.forEach((a) => { if (edits[a.id]) Object.assign(a, edits[a.id]); });
 
-  const coverStyle = (a) => a.gallery && a.gallery[0]
-    ? ` style="background-image:url('${String(a.gallery[0].src).replace(/'/g, "%27")}');background-size:cover;background-position:center"` : "";
+  // Cover photos are set from script (not inline style attributes) so the
+  // page's Content-Security-Policy can block all inline styles.
+  const coverStyle = (a) => a.gallery && a.gallery[0] ? ` data-cover="${esc(a.gallery[0].src)}"` : "";
+  function applyCovers(root) {
+    $$("[data-cover]", root).forEach((el) => {
+      const src = el.dataset.cover;
+      if (!/^(https:\/\/|data:image\/)/.test(src)) return; // only real image URLs
+      el.style.backgroundImage = `url("${src.replace(/["\\\n]/g, "")}")`;
+      el.classList.add("has-cover");
+    });
+  }
   HH.coverStyle = coverStyle;
 
   const state = { origin: null, radius: 150, specialty: "All" };
@@ -171,6 +180,7 @@
     }
     status.innerHTML = note;
     $$(".card", results).forEach((c, i) => (c.style.animationDelay = i * 0.06 + "s"));
+    applyCovers(results);
   }
 
   function search(text) {
@@ -221,6 +231,7 @@
   const body = $("#modal-body");
   function openModal(html) {
     body.innerHTML = html;
+    applyCovers(body);
     body.scrollTop = 0;
     if (!modal.open) modal.showModal();
   }
@@ -246,6 +257,7 @@
           <option>I'll bring it to the studio</option>
         </select>
       </div>
+      <p class="preview-note"><strong>Preview site.</strong> Requests aren't sent to our concierge yet. Your details stay in this browser only.</p>
       <button class="btn btn-solid" type="submit">Request a consultation</button>`;
   }
 
@@ -271,7 +283,7 @@
         </div>
         <div class="profile-side">
           <form class="commission-form" data-artisan="${a.id}">
-            <p class="eyebrow" style="margin:0">Begin with ${esc(a.name.split(" ")[0])}</p>
+            <p class="eyebrow eyebrow-tight">Begin with ${esc(a.name.split(" ")[0])}</p>
             <h3>Request a consultation</h3>
             ${commissionFields(false)}
           </form>
@@ -288,7 +300,7 @@
       <div class="modal-pad">
         <p class="eyebrow">Begin a Commission</p>
         <h2>Tell us about <em>your piece.</em></h2>
-        <p style="color:var(--ink-soft);margin:0 0 34px">Our concierge will introduce you to two or three artisans suited to it — usually within one business day.</p>
+        <p class="modal-intro">Our concierge will introduce you to two or three artisans suited to it — usually within one business day.</p>
         <form class="commission-form">${commissionFields(true)}</form>
       </div>`);
   }
@@ -320,6 +332,7 @@
         <p class="eyebrow">With gratitude</p>
         <h2>Thank you, <em>${esc(name.split(" ")[0] || "friend")}.</em></h2>
         <p>${a ? `${esc(a.name)} and our concierge` : "Our concierge"} will be in touch within one business day to arrange a consultation.</p>
+        <p class="preview-note"><strong>Preview site.</strong> This request was saved in this browser only and hasn't been sent to anyone yet.</p>
         <p>Your commission number:</p>
         <span class="ref">${ref}</span>
         <button class="btn btn-solid" data-track="${ref}">Open my commission journal</button>
@@ -379,7 +392,7 @@
     e.preventDefault();
     const name = $("#g-name").value.trim().split(" ")[0];
     e.target.reset();
-    toast(`Thank you, ${name}. Our artisan relations team will reach out to arrange a studio visit.`);
+    toast(`Thank you, ${name}. This is a preview, so your application wasn't sent. Applications open soon.`);
   });
 
   /* ---------- Init ---------- */
