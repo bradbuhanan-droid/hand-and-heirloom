@@ -678,3 +678,67 @@ a.btn { text-decoration: none; display: inline-block; }
 @media (max-width: 600px) {
   .home .nav-links-simple .nav-signin { padding: 6px 10px; }
 }
+
+/* =========================================================
+   Guides and preview notice
+   ========================================================= */
+.preview-banner {
+  position: relative; z-index: 2;
+  margin: 0 auto; max-width: 1180px;
+  font-size: 13px; color: var(--ink-soft); text-align: center;
+  background: rgba(168,132,79,.1); border: 1px solid rgba(168,132,79,.35);
+  padding: 10px 16px; transform: translateY(96px);
+}
+main.page-top > .preview-banner { transform: none; margin: -40px auto 40px; }
+
+.article { max-width: 780px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); padding-bottom: 100px; }
+.article .page-title { font-size: clamp(40px, 5.4vw, 70px); margin-bottom: 30px; }
+.article h2 { font-size: clamp(28px, 3vw, 38px); margin: 52px 0 16px; }
+.article h3 { font-size: 24px; margin: 28px 0 8px; }
+.article p, .article li { color: var(--ink-soft); font-size: 18px; }
+.article li { margin-bottom: 10px; }
+.article strong { color: var(--ink); font-weight: 400; }
+.article a { color: var(--oxblood); text-decoration-color: var(--brass); text-underline-offset: 4px; }
+.article .btn { color: var(--ivory); text-decoration: none; }
+.article-answer { font-size: 20px !important; border-left: 2px solid var(--brass); padding: 4px 0 4px 22px; }
+.article-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 16px; }
+.article-table th { text-align: left; font-weight: 400; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-mute); padding: 0 14px 12px 0; border-bottom: 1px solid var(--line-strong); }
+.article-table td { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); vertical-align: top; }
+.article-table td:first-child { color: var(--ink); }
+.article-cta { margin-top: 64px; padding: 36px; background: var(--paper); text-align: center; }
+.article-cta p { margin: 0 0 22px; }
+
+.guides { padding-left: var(--gutter); padding-right: var(--gutter); max-width: 1180px; margin: 0 auto; }
+.guide-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 26px; }
+.guide-card { display: block; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); padding: 34px 30px; transition: transform .6s var(--ease), border-color .6s var(--ease); }
+.guide-card:hover { transform: translateY(-5px); border-color: var(--brass); }
+.guide-card h2 { font-size: 30px; line-height: 1.12; margin-bottom: 14px; }
+.guide-card p:last-child { color: var(--ink-soft); margin: 0; font-size: 16px; }
+
+/* Keep navigation on one line; the menu button takes over on narrow screens */
+.nav-links a, .wordmark-text, .nav-cta { white-space: nowrap; }
+.nav-links { gap: clamp(16px, 2.2vw, 34px); }
+@media (max-width: 1180px) {
+  .nav-badge { display: none; }
+}
+.nav-badge { white-space: nowrap; }
+@media (max-width: 1100px) {
+  .nav-links, .nav-cta, .nav:not(.open) a.nav-cta { display: none; }
+  .nav-toggle {
+    display: flex; flex-direction: column; gap: 7px; margin-left: auto;
+    background: none; border: 0; padding: 10px; cursor: pointer;
+  }
+  .nav-toggle span { width: 26px; height: 1px; background: var(--ink); transition: transform .4s var(--ease); }
+  .nav.open { background: var(--ivory); flex-wrap: wrap; box-shadow: 0 1px 0 var(--line); }
+  .nav.open .nav-links { display: flex; flex-direction: column; width: 100%; gap: 6px; margin: 10px 0 0; }
+  .nav.open .nav-links a { font-size: 15px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .nav.open .nav-links .nav-signin { border: 0; border-top: 1px solid var(--line); padding: 12px 0; }
+  .nav.open .nav-cta, .nav.open a.nav-cta { display: block; width: 100%; text-align: center; margin-bottom: 8px; }
+  .nav.open .nav-toggle span:first-child { transform: translateY(4px) rotate(45deg); }
+  .nav.open .nav-toggle span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  /* the homepage keeps its two short links visible */
+  .home .nav-links-simple { display: flex; gap: 20px; flex-direction: row; }
+}
+@media (max-width: 600px) {
+  .home .nav-links-simple .nav-signin { display: none; }
+}

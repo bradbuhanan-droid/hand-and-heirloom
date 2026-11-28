@@ -1,0 +1,10 @@
+# Hand & Heirloom Co.
+# Search engines and AI assistants are welcome to read and cite the public site.
+# Note: crawlers only read robots.txt at the root of a domain, so this file
+# takes effect once the site is on its own domain (e.g. handandheirloom.com).
+
+User-agent: *
+Allow: /
+Disallow: /account.html
+
+Sitemap: https://bradbuhanan-droid.github.io/hand-and-heirloom/sitemap.xml

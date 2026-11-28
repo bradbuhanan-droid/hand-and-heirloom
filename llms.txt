@@ -1,0 +1,20 @@
+# Hand & Heirloom Co.
+
+> Hand & Heirloom Co. connects owners of fine and antique furniture with vetted master upholsterers and furniture refinishers near them, and arranges insured, white-glove pickup, crating and delivery between the client and the studio, locally or across the U.S.
+
+- Services: reupholstery, furniture refinishing and restoration, antique and period seating, mid-century modern restoration, leather upholstery, hand-tied springs, channel and button tufting, slipcovers, yacht and contract seating.
+- How it works: the client shares photos of the piece; the concierge introduces two or three suitable artisans; the client chooses one and pays a deposit to proceed; the piece is collected, restored and returned.
+- Every studio is visited in person before it is listed.
+- Clients' contact details are shared only with the artisan they choose, after they pay the deposit.
+
+## Pages
+
+- [For clients: find an artisan](https://bradbuhanan-droid.github.io/hand-and-heirloom/clients.html): search by city or ZIP, request a consultation, shipping options
+- [For upholsterers and refinishers](https://bradbuhanan-droid.github.io/hand-and-heirloom/artisans.html): how artisans join
+- [Guides](https://bradbuhanan-droid.github.io/hand-and-heirloom/guides/)
+
+## Guides
+
+- [How much does it cost to reupholster furniture?](https://bradbuhanan-droid.github.io/hand-and-heirloom/guides/reupholstery-cost.html)
+- [Is it worth reupholstering a chair or sofa?](https://bradbuhanan-droid.github.io/hand-and-heirloom/guides/is-it-worth-reupholstering.html)
+- [Reupholstery vs. refinishing: what's the difference?](https://bradbuhanan-droid.github.io/hand-and-heirloom/guides/reupholstery-vs-refinishing.html)

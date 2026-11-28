@@ -28,7 +28,7 @@ HH.metros = [
 
 HH.specialties = [
   "Antique & Period", "Mid-Century Modern", "Leather", "Hand-Tied Springs",
-  "Channel & Tufting", "Slipcovers", "Contract & Yacht"
+  "Channel & Tufting", "Slipcovers", "Contract & Yacht", "Wood Refinishing"
 ];
 
 HH.artisans = [
@@ -217,6 +217,12 @@ HH.reviewPool = [
   ["Isabelle F.", "Antique fauteuil", "They advised against the fabric I'd chosen, gently, and they were right. It's perfect."],
   ["Charles N.", "Yacht saloon seating", "Survived a full season of sun and salt without a mark. Beautiful and practical."]
 ];
+
+// Sample studios that also refinish frames and wood.
+["moreau", "whitfield", "marchetti", "vanterpool", "beaumont"].forEach((id) => {
+  const a = HH.artisans.find((x) => x.id === id);
+  if (a && !a.specialties.includes("Wood Refinishing")) a.specialties.push("Wood Refinishing");
+});
 
 const reviewMonths = ["Nov 2026", "Oct 2026", "Sep 2026", "Aug 2026", "Jun 2026", "Apr 2026"];
 HH.artisans.forEach((a, i) => {

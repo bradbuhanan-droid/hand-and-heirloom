@@ -13,6 +13,29 @@
   const KEY = cfg.supabaseAnonKey || "";
   HH.live = Boolean(URL_BASE && KEY);
 
+  // Preview mode shows invented sample studios and reviews. Say so to
+  // visitors, and keep search engines from indexing them as real businesses.
+  if (!HH.live) {
+    const page = location.pathname.split("/").pop();
+    const showsSamples = ["clients.html", "providers.html", "provider.html"].includes(page);
+    if (page === "providers.html" || page === "provider.html") {
+      const m = document.createElement("meta");
+      m.name = "robots";
+      m.content = "noindex";
+      document.head.appendChild(m);
+    }
+    if (showsSamples) {
+      document.addEventListener("DOMContentLoaded", () => {
+        const main = document.querySelector("main");
+        if (!main) return;
+        const note = document.createElement("p");
+        note.className = "preview-banner";
+        note.textContent = "Preview: the studios, photos and reviews shown here are samples. Real, vetted studios will appear at launch.";
+        main.prepend(note);
+      });
+    }
+  }
+
   const SESSION_KEY = "hh.session";
   const store = {
     get() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; } },
