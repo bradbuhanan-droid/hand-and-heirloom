@@ -494,22 +494,34 @@ HH.whenReady(async function () {
 
       <section class="acct-section">
         <h2>Photos of your work</h2>
-        <div class="acct-card">
-          <ol class="edit-photos" id="pp-list">
-            ${photos.map((ph, i) => `
-              <li class="edit-photo" data-id="${esc(ph.id)}" data-path="${esc(ph.path)}">
-                <img src="${esc(sb.publicUrl("portfolio", ph.path))}" alt="">
-                ${i === 0 ? `<span class="cover-tag">Cover</span>` : ""}
-                <input type="text" value="${esc(ph.caption)}" maxlength="200" aria-label="Caption" data-caption>
-                <div class="edit-photo-actions">
-                  <button type="button" data-up ${i === 0 ? "disabled" : ""} aria-label="Move earlier">↑</button>
-                  <button type="button" data-down ${i === photos.length - 1 ? "disabled" : ""} aria-label="Move later">↓</button>
-                  <button type="button" data-del aria-label="Remove photo">Remove</button>
-                </div>
-              </li>`).join("") || `<li class="edit-empty">No photos yet. Add a few of your finest pieces.</li>`}
-          </ol>
-          <label class="btn btn-ghost upload-btn">Add photos<input type="file" id="pp-upload" accept="image/*" multiple hidden></label>
-        </div>
+        <p class="privacy-note">Clients choose an artisan by their hands as much as their finished pieces. Show the craft in progress (tying springs, stitching, tufting, refinishing) as well as the piece returned. Your first workmanship photo is your cover.</p>
+        ${[
+          ["process", "At the bench", "Workmanship: your hands, tools and the piece in progress.", "No workmanship photos yet."],
+          ["finished", "Finished pieces", "The piece returned to its home.", "No finished pieces yet."]
+        ].map(([kind, title, hint, empty]) => {
+          const set = photos.filter((ph) => (ph.kind || "finished") === kind);
+          return `
+          <div class="acct-card">
+            <div class="acct-row"><h3>${title}</h3>
+              <label class="btn btn-ghost upload-btn">Add photos<input type="file" class="pp-upload" data-kind="${kind}" accept="image/*" multiple hidden></label>
+            </div>
+            <p class="acct-meta">${hint}</p>
+            <ol class="edit-photos pp-list" data-kind="${kind}">
+              ${set.map((ph, i) => `
+                <li class="edit-photo" data-id="${esc(ph.id)}" data-path="${esc(ph.path)}">
+                  <img src="${esc(sb.publicUrl("portfolio", ph.path))}" alt="">
+                  ${i === 0 && kind === "process" ? `<span class="cover-tag">Cover</span>` : ""}
+                  <input type="text" value="${esc(ph.caption)}" maxlength="200" aria-label="Caption" data-caption>
+                  <div class="edit-photo-actions">
+                    <button type="button" data-up ${i === 0 ? "disabled" : ""} aria-label="Move earlier">↑</button>
+                    <button type="button" data-down ${i === set.length - 1 ? "disabled" : ""} aria-label="Move later">↓</button>
+                    <button type="button" data-switch="${kind === "process" ? "finished" : "process"}">${kind === "process" ? "Move to finished" : "Move to bench"}</button>
+                    <button type="button" data-del aria-label="Remove photo">Remove</button>
+                  </div>
+                </li>`).join("") || `<li class="edit-empty">${empty}</li>`}
+            </ol>
+          </div>`;
+        }).join("")}
       </section>
 
       <section class="acct-section">
@@ -601,22 +613,23 @@ HH.whenReady(async function () {
       });
     });
 
-    // Portfolio photos
-    $("#pp-upload").addEventListener("change", async (e) => {
+    // Portfolio photos: two sets, workmanship ("process") and finished pieces.
+    $$(".pp-upload", root).forEach((input) => input.addEventListener("change", async (e) => {
+      const kind = input.dataset.kind;
       const files = Array.from(e.target.files || []);
       e.target.value = "";
-      let pos = photos.length;
+      let pos = photos.filter((ph) => (ph.kind || "finished") === kind).length;
       for (const f of files) {
         try {
           const blob = await HH.shrinkImage(f);
           const path = `${p.id}/${HH.randomName()}`;
           await sb.upload("portfolio", path, blob);
-          await sb.insert("provider_photos", { provider_id: p.id, path, caption: "", position: pos++ });
+          await sb.insert("provider_photos", { provider_id: p.id, path, caption: "", position: pos++, kind });
         } catch (err) { toast(`Couldn't add ${f.name}: ${err.message}`); }
       }
       start();
-    });
-    const list = $("#pp-list");
+    }));
+    $$(".pp-list", root).forEach((list) => {
     list.addEventListener("change", (e) => {
       const li = e.target.closest("[data-id]");
       if (li && e.target.matches("[data-caption]")) {
@@ -636,6 +649,17 @@ HH.whenReady(async function () {
           await sb.removeFile("portfolio", li.dataset.path).catch(() => {});
           start();
         });
+        return;
+      }
+      const sw = e.target.closest("[data-switch]");
+      if (sw) {
+        const to = sw.dataset.switch;
+        const end = photos.filter((ph) => (ph.kind || "finished") === to).length;
+        busy(sw, "Moving…", async () => {
+          await sb.update("provider_photos", `id=eq.${li.dataset.id}`, { kind: to, position: end });
+          start();
+        });
+        return;
       }
       const j = e.target.closest("[data-up]") ? i - 1 : e.target.closest("[data-down]") ? i + 1 : null;
       if (j != null && items[j]) {
@@ -645,6 +669,7 @@ HH.whenReady(async function () {
           start();
         });
       }
+    });
     });
   }
 

@@ -42,11 +42,14 @@ HH.whenReady(function () {
         .filter((a) => !q || [a.name, a.studio, a.city].join(" ").toLowerCase().includes(q))
         .sort((x, y) => x.name.localeCompare(y.name));
       $("#dir-status").innerHTML = `<strong>${list.length}</strong> ${list.length === 1 ? "artisan" : "artisans"}`;
-      dir.innerHTML = list.length ? list.map((a, i) => `
-        <a class="dir-card" href="provider.html?id=${a.id}">
+      dir.innerHTML = list.length ? list.map((a, i) => {
+        const cover = HH.coverPhoto(a); // workmanship first
+        const total = (a.process || []).length + a.gallery.length;
+        return `
+        <a class="dir-card" href="provider.html?id=${encodeURIComponent(a.id)}">
           <div class="dir-cover ${a.fabric}">
-            ${a.gallery[0] ? `<img src="${attr(a.gallery[0].src)}" alt="${esc(a.gallery[0].caption || "")}" loading="lazy">` : ""}
-            <span class="dir-count">${a.gallery.length} photos</span>
+            ${cover ? `<img src="${attr(cover.src)}" alt="${esc(cover.caption || "")}" loading="lazy">` : ""}
+            ${total ? `<span class="dir-count">${total} photos</span>` : ""}
           </div>
           <div class="dir-body">
             <span class="card-studio">${esc(a.studio)}</span>
@@ -57,7 +60,8 @@ HH.whenReady(function () {
               <span>${a.reviews.length} client ${a.reviews.length === 1 ? "review" : "reviews"}</span>
             </div>
           </div>
-        </a>`).join("") : `<p class="empty">No artisans match that search.</p>`;
+        </a>`;
+      }).join("") : `<p class="empty">No artisans match that search.</p>`;
       $$(".dir-card", dir).forEach((c, i) => (c.style.animationDelay = i * 0.05 + "s"));
     }
     $("#dir-search").addEventListener("input", renderDir);
@@ -85,7 +89,11 @@ HH.whenReady(function () {
     document.title = `${a.name}, ${a.studio} — Hand & Heirloom Co.`;
     const years = a.since ? new Date().getFullYear() - a.since : "—";
     const rating = avg(a);
-    const cover = a.gallery[0];
+    a.process = a.process || [];
+    // The artisan is introduced through their workmanship.
+    const coverSet = a.process.length ? "process" : "gallery";
+    const cover = a[coverSet][0];
+    const first = esc(a.name.split(" ")[0]);
     // Contact details appear only if the artisan chose to share them.
     const contact = [
       a.phone ? `<a href="tel:${attr(a.phone.replace(/[^\d+]/g, ""))}">${esc(a.phone)}</a>` : "",
@@ -112,24 +120,26 @@ HH.whenReady(function () {
           </div>
         </div>
         <figure class="pro-cover reveal ${a.fabric}">
-          ${cover ? `<img src="${attr(cover.src)}" alt="${esc(cover.caption || "")}" data-photo="0">` : `<span class="card-initials">${initials(a.name)}</span>`}
+          ${cover ? `<img src="${attr(cover.src)}" alt="${esc(cover.caption || "")}" data-set="${coverSet}" data-index="0">` : `<span class="card-initials">${initials(a.name)}</span>`}
         </figure>
       </section>
 
-      <section class="pro-work" id="work">
+      <section class="pro-work pro-carousel" id="work">
         <header class="section-head reveal">
-          <p class="eyebrow">The Work</p>
-          <h2>From <em>the bench.</em></h2>
+          <p class="eyebrow">At the Bench</p>
+          <h2>The craft, <em>in ${first}'s hands.</em></h2>
         </header>
-        ${a.gallery.length ? `<div class="gallery">
-          ${a.gallery.map((p, i) => `
-            <figure class="gallery-item reveal">
-              <button type="button" data-photo="${i}" aria-label="View larger: ${esc(p.caption || "photo " + (i + 1))}">
-                <img src="${attr(p.src)}" alt="${esc(p.caption || "")}" loading="lazy">
-              </button>
-              ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}
-            </figure>`).join("")}
-        </div>` : `<p class="empty">Photos of ${esc(a.name.split(" ")[0])}'s work are coming soon.</p>`}
+        ${a.process.length ? HH.carouselHTML(a.process, { label: `${a.name} at work`, set: "process" })
+          : `<p class="empty">Photos of ${first} at work are coming soon.</p>`}
+      </section>
+
+      <section class="pro-finished pro-carousel" id="finished">
+        <header class="section-head reveal">
+          <p class="eyebrow">Finished Pieces</p>
+          <h2>Returned, <em>reborn.</em></h2>
+        </header>
+        ${a.gallery.length ? HH.carouselHTML(a.gallery, { label: `Finished pieces by ${a.name}`, set: "gallery" })
+          : `<p class="empty">Photos of ${first}'s finished pieces are coming soon.</p>`}
       </section>
 
       <section class="pro-reviews" id="reviews">
@@ -148,6 +158,7 @@ HH.whenReady(function () {
         </div>
       </section>`;
     revealAll(root);
+    HH.initCarousels(root);
   }
   renderProfile();
 
@@ -159,18 +170,22 @@ HH.whenReady(function () {
   /* ---------- Lightbox ---------- */
   const lb = $("#lightbox");
   let lbIndex = 0;
-  function showPhoto(i) {
-    const n = a.gallery.length;
+  let lbSet = "gallery"; // "process" (at the bench) or "gallery" (finished)
+  function showPhoto(i, set = lbSet) {
+    lbSet = set;
+    const list = a[lbSet] || [];
+    const n = list.length;
+    if (!n) return;
     lbIndex = (i + n) % n;
-    const p = a.gallery[lbIndex];
+    const p = list[lbIndex];
     $("#lb-img").src = p.src;
     $("#lb-img").alt = p.caption || "";
     $("#lb-cap").textContent = `${p.caption || ""}  ·  ${lbIndex + 1} of ${n}`;
     if (!lb.open) lb.showModal();
   }
   root.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-photo]");
-    if (t && a.gallery.length) showPhoto(Number(t.dataset.photo));
+    const t = e.target.closest("[data-set]");
+    if (t) showPhoto(Number(t.dataset.index), t.dataset.set);
   });
   $(".lb-prev").addEventListener("click", () => showPhoto(lbIndex - 1));
   $(".lb-next").addEventListener("click", () => showPhoto(lbIndex + 1));
@@ -195,18 +210,30 @@ HH.whenReady(function () {
     $("#e-bio").value = a.bio;
     $("#e-specs").innerHTML = HH.specialties.map((s, i) => `
       <label class="check"><input type="checkbox" value="${esc(s)}" ${a.specialties.includes(s) ? "checked" : ""}><span>${esc(s)}</span></label>`).join("");
-    draft = a.gallery.map((p) => ({ ...p }));
+    // One working list; each photo is either workmanship or a finished piece.
+    draft = [
+      ...(a.process || []).map((p) => ({ ...p, kind: "process" })),
+      ...a.gallery.map((p) => ({ ...p, kind: "finished" }))
+    ];
     renderPhotos();
     ed.showModal();
     $(".modal-body", ed).scrollTop = 0;
   }
 
   function renderPhotos() {
+    // Workmanship first, as on the profile; the first one is the cover.
+    draft.sort((x, y) => (x.kind === y.kind ? 0 : x.kind === "process" ? -1 : 1));
     $("#e-photos").innerHTML = draft.length ? draft.map((p, i) => `
       <li class="edit-photo">
         <img src="${attr(p.src)}" alt="">
         ${i === 0 ? `<span class="cover-tag">Cover</span>` : ""}
-        <input type="text" value="${esc(p.caption || "")}" data-cap="${i}" placeholder="Caption, e.g. Louis XV bergère in silk velvet" aria-label="Caption for photo ${i + 1}">
+        <div class="edit-photo-fields">
+          <input type="text" value="${esc(p.caption || "")}" data-cap="${i}" placeholder="Caption, e.g. Re-tying the springs by hand" aria-label="Caption for photo ${i + 1}">
+          <select data-kind="${i}" aria-label="Type of photo ${i + 1}">
+            <option value="process" ${p.kind === "process" ? "selected" : ""}>At the bench (workmanship)</option>
+            <option value="finished" ${p.kind !== "process" ? "selected" : ""}>Finished piece</option>
+          </select>
+        </div>
         <div class="edit-photo-actions">
           <button type="button" data-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Move earlier">↑</button>
           <button type="button" data-move="${i}" data-dir="1" ${i === draft.length - 1 ? "disabled" : ""} aria-label="Move later">↓</button>
@@ -218,6 +245,10 @@ HH.whenReady(function () {
   $("#e-photos").addEventListener("input", (e) => {
     const i = e.target.dataset.cap;
     if (i != null) draft[i].caption = e.target.value;
+  });
+  $("#e-photos").addEventListener("change", (e) => {
+    const i = e.target.dataset.kind;
+    if (i != null) { draft[i].kind = e.target.value; renderPhotos(); }
   });
   $("#e-photos").addEventListener("click", (e) => {
     const mv = e.target.closest("[data-move]");
@@ -254,7 +285,7 @@ HH.whenReady(function () {
   $("#e-upload").addEventListener("change", async (e) => {
     const files = Array.from(e.target.files || []);
     for (const f of files) {
-      try { draft.push({ src: await shrink(f), caption: "" }); }
+      try { draft.push({ src: await shrink(f), caption: "", kind: $("#e-upload-kind").value }); }
       catch (err) { toast(`Couldn't read ${f.name}.`); }
     }
     e.target.value = "";
@@ -283,7 +314,8 @@ HH.whenReady(function () {
       since: Number($("#e-since").value),
       bio: $("#e-bio").value.trim(),
       specialties: specs,
-      gallery: draft.filter((p) => p.src)
+      process: draft.filter((p) => p.src && p.kind === "process").map(({ src, caption }) => ({ src, caption })),
+      gallery: draft.filter((p) => p.src && p.kind !== "process").map(({ src, caption }) => ({ src, caption }))
     };
     if (!saveEdits(changes)) {
       return toast("Those photos are too large to save in this browser. Try removing one or two.");

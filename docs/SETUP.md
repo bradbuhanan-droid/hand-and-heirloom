@@ -14,7 +14,9 @@ Allow about an hour. Everything is done in the Supabase and Stripe websites; not
 ## 1. Create the Supabase project
 
 1. Sign up at supabase.com and create a project. Choose a strong database password and keep it somewhere safe.
-2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261128000000_marketplace.sql`, and run it.
+2. Open **SQL Editor** and run each file in `supabase/migrations`, in order. Paste the whole file, choose **Run**, then do the next:
+   1. `20261128000000_marketplace.sql`: tables and privacy rules
+   2. `20261128010000_photo_kind.sql`: workmanship vs. finished photos
    - Or, with the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`.
 3. **Authentication → URL Configuration**
    - Site URL: `https://bradbuhanan-droid.github.io/hand-and-heirloom/account.html`
@@ -121,7 +123,7 @@ Each quote locks in the fee at the moment it's sent, so changing the setting nev
 
 ## Checking the privacy rules
 
-`supabase/tests/privacy_test.py` runs the real database rules against a throwaway local PostgreSQL. It acts as visitors, clients, artisans, the admin and the payment server, and checks what each one can see and change (68 checks). Run it after any change to the database:
+`supabase/tests/privacy_test.py` runs the real database rules against a throwaway local PostgreSQL. It acts as visitors, clients, artisans, the admin and the payment server, and checks what each one can see and change (72 checks). Run it after any change to the database:
 
 ```bash
 python3 -m venv .venv

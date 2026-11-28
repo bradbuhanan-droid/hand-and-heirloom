@@ -23,9 +23,14 @@ HH.whenReady(function () {
   const yearsAt = (a) => (a.since ? new Date().getFullYear() - a.since + " years" : "—");
   HH.fmtRating = fmtRating;
 
+  // An artisan is represented by their workmanship first (hands at the
+  // bench), falling back to a finished piece.
+  const coverPhoto = (a) => (a.process && a.process[0]) || (a.gallery && a.gallery[0]) || null;
+  HH.coverPhoto = coverPhoto;
+
   // Cover photos are set from script (not inline style attributes) so the
   // page's Content-Security-Policy can block all inline styles.
-  const coverStyle = (a) => a.gallery && a.gallery[0] ? ` data-cover="${esc(a.gallery[0].src)}"` : "";
+  const coverStyle = (a) => coverPhoto(a) ? ` data-cover="${esc(coverPhoto(a).src)}"` : "";
   function applyCovers(root) {
     $$("[data-cover]", root).forEach((el) => {
       const src = el.dataset.cover;
@@ -35,6 +40,78 @@ HH.whenReady(function () {
     });
   }
   HH.coverStyle = coverStyle;
+
+  /* ---------- Large horizontal carousels ---------- */
+  // items: [{ src, caption }]. With `set`, slides open in the page's photo viewer.
+  HH.carouselHTML = function (items, { label = "Photos", set = "" } = {}) {
+    if (!items || !items.length) return "";
+    return `
+      <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="${esc(label)}">
+        <div class="carousel-track" tabindex="0">
+          ${items.map((p, i) => `
+            <figure class="slide" aria-roledescription="slide" aria-label="${i + 1} of ${items.length}">
+              ${set
+                ? `<button type="button" class="slide-media" data-set="${esc(set)}" data-index="${i}" aria-label="View larger: ${esc(p.caption || "photo " + (i + 1))}">`
+                : `<div class="slide-media">`}
+                <img src="${esc(p.src)}" alt="${esc(p.caption || "")}" loading="${i < 2 ? "eager" : "lazy"}">
+              ${set ? "</button>" : "</div>"}
+              ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}
+            </figure>`).join("")}
+        </div>
+        <div class="carousel-controls">
+          <button type="button" class="carousel-prev" aria-label="Previous photo">←</button>
+          <span class="carousel-count" aria-live="polite"></span>
+          <button type="button" class="carousel-next" aria-label="Next photo">→</button>
+        </div>
+      </div>`;
+  };
+
+  HH.initCarousels = function (root = document) {
+    $$("[data-carousel]:not([data-ready])", root).forEach((c) => {
+      c.dataset.ready = "1";
+      const track = $(".carousel-track", c);
+      const slides = $$(".slide", c);
+      const prev = $(".carousel-prev", c);
+      const next = $(".carousel-next", c);
+      const count = $(".carousel-count", c);
+      if (slides.length < 2) { $(".carousel-controls", c).hidden = true; return; }
+
+      const pad = () => parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+      const current = () => {
+        let best = 0, dist = Infinity;
+        slides.forEach((s, i) => {
+          const d = Math.abs(s.offsetLeft - pad() - track.scrollLeft);
+          if (d < dist) { dist = d; best = i; }
+        });
+        return best;
+      };
+      const go = (i) => {
+        const n = Math.max(0, Math.min(slides.length - 1, i));
+        track.scrollTo({ left: slides[n].offsetLeft - pad(), behavior: "smooth" });
+      };
+      const update = () => {
+        const i = current();
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        count.textContent = `${atEnd ? slides.length : i + 1} / ${slides.length}`;
+        prev.disabled = track.scrollLeft <= 4;
+        next.disabled = atEnd;
+      };
+      prev.addEventListener("click", () => go(current() - 1));
+      next.addEventListener("click", () => go(current() + 1));
+      track.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); go(current() + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(current() - 1); }
+      });
+      let ticking = false;
+      track.addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { update(); ticking = false; });
+      }, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+    });
+  };
 
   const state = { origin: null, radius: 150, specialty: "All" };
   let openArtisanRef = null; // set by the modal block, used by the finder
@@ -510,6 +587,7 @@ HH.whenReady(function () {
   }
 
   /* ---------- Init ---------- */
+  HH.initCarousels();
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 });

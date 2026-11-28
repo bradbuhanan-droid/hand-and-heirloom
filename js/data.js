@@ -177,12 +177,36 @@ HH.commissions = {
 };
 
 /* ---------------------------------------------------------------
- * Work galleries and client reviews.
+ * Photos and client reviews.
+ * Each artisan has two sets of photos:
+ *   process — workmanship: hands at the bench, the craft in progress
+ *   gallery — finished pieces
  * Placeholder photos are linked from Unsplash (free license). To give an
- * artisan their own photos, set `gallery` on that artisan above, e.g.
+ * artisan their own photos, set them on that artisan above, e.g.
+ *   process: [{ src: "images/moreau-bench-1.jpg", caption: "Re-tying springs" }]
  *   gallery: [{ src: "images/moreau-1.jpg", caption: "Louis XV bergère" }]
- * Artisans can also add photos themselves from their profile page.
+ * On the live site, artisans upload both sets from their account.
  * ------------------------------------------------------------- */
+const unsplash = (id, w = 1600) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
+
+// Workmanship: the craft in progress.
+HH.processPool = [
+  ["1682718619781-252f23e21132", "Recovering a club chair in leather"],
+  ["1793502618517-e888f447ee42", "Cutting a leather hide by hand"],
+  ["1568288796918-03e7d93306bd", "Hand-stitching with needle and linen thread"],
+  ["1773511237767-0e324389922a", "Sewing seams in natural linen"],
+  ["1779031242480-b3ee36ff9d02", "Shaping a frame rail with a hand plane"],
+  ["1772291320136-7bfb40006088", "Finishing a seam by hand"],
+  ["1712171984469-656cb869d45b", "Rubbing in an oil finish"],
+  ["1517840545241-b491010a8af4", "Sewing a teal velvet cover"],
+  ["1497219055242-93359eeed651", "Carving show-wood detail with a chisel"],
+  ["1606501126768-b78d4569d3f9", "Topstitching at the machine"],
+  ["1779031242456-c2ca2458e8c3", "Truing a chair frame by hand"],
+  ["1788296817269-8df0458ab799", "The bench in morning light"],
+  ["1762803841519-25bb12e01579", "A frame stripped back to the wood"]
+].map(([id, caption]) => ({ src: unsplash(id), caption }));
+
+// Finished pieces.
 HH.photoPool = [
   ["1573866926487-a1865558a9cf", "Chesterfield sofa, hand-rubbed leather"],
   ["1763979628017-ea650631b0be", "Deep-button tufting, oxblood leather"],
@@ -199,9 +223,8 @@ HH.photoPool = [
   ["1769142218868-a7c6d52c197e", "Buttoned corduroy, detail"],
   ["1785611715858-36d9ba1f5293", "Tufted leather, hand-finished"],
   ["1787496994082-5e8cc6312408", "Reading chair in ivory bouclé"],
-  ["1769812343786-c8cdbd73f3cd", "Tufted sofas in bottle-green leather"],
-  ["1762803841519-25bb12e01579", "At the bench"]
-].map(([id, caption]) => ({ src: `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`, caption }));
+  ["1769812343786-c8cdbd73f3cd", "Tufted sofas in bottle-green leather"]
+].map(([id, caption]) => ({ src: unsplash(id), caption }));
 
 HH.reviewPool = [
   ["Eleanor V.", "1920s wingback", "It was my father's chair. When it came home it held me exactly the way it held him. I cried, and I'm not ashamed of it."],
@@ -228,6 +251,9 @@ const reviewMonths = ["Nov 2026", "Oct 2026", "Sep 2026", "Aug 2026", "Jun 2026"
 HH.artisans.forEach((a, i) => {
   if (!a.gallery) {
     a.gallery = [0, 1, 2, 3, 4, 5].map((k) => HH.photoPool[(i * 3 + k * 5) % HH.photoPool.length]);
+  }
+  if (!a.process) {
+    a.process = [0, 1, 2, 3, 4].map((k) => HH.processPool[(i * 2 + k * 3) % HH.processPool.length]);
   }
   if (!a.reviews) {
     a.reviews = [0, 1, 2].map((k) => {

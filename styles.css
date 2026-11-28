@@ -742,3 +742,52 @@ main.page-top > .preview-banner { transform: none; margin: -40px auto 40px; }
 @media (max-width: 600px) {
   .home .nav-links-simple .nav-signin { display: none; }
 }
+
+/* =========================================================
+   Large horizontal carousels (workmanship and finished pieces)
+   ========================================================= */
+.carousel { margin: 0 calc(-1 * var(--gutter)); }
+.carousel-track {
+  position: relative;
+  display: flex; gap: clamp(14px, 2vw, 28px);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+  padding: 0 var(--gutter) 6px;
+  scrollbar-width: none;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline: 1px solid var(--brass); outline-offset: 6px; }
+.slide { flex: 0 0 min(76vw, 1040px); margin: 0; scroll-snap-align: start; }
+.slide-media { display: block; width: 100%; padding: 0; border: 0; background: var(--paper); overflow: hidden; }
+button.slide-media { cursor: zoom-in; }
+.slide-media img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; transition: transform 1.4s var(--ease); }
+button.slide-media:hover img { transform: scale(1.025); }
+.slide figcaption { font: italic 300 20px/1.4 var(--serif); color: var(--ink-soft); padding-top: 14px; }
+.carousel-controls { display: flex; align-items: center; justify-content: flex-end; gap: 18px; padding: 22px var(--gutter) 0; }
+.carousel-controls[hidden] { display: none; }
+.carousel-controls button {
+  width: 54px; height: 54px; border: 1px solid var(--line-strong); background: transparent;
+  font: 300 20px/1 var(--sans); color: var(--ink); cursor: pointer;
+  transition: background .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease);
+}
+.carousel-controls button:hover:not(:disabled) { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+.carousel-controls button:disabled { opacity: .3; cursor: default; }
+.carousel-count { font-size: 13px; letter-spacing: .2em; color: var(--ink-mute); min-width: 64px; text-align: center; }
+.why .carousel-controls button { color: var(--ivory); border-color: rgba(247,242,234,.3); }
+.why .carousel-controls button:hover:not(:disabled) { background: var(--ivory); color: var(--ink); }
+.why .slide figcaption { color: rgba(247,242,234,.75); }
+@media (max-width: 600px) {
+  .slide { flex-basis: 86vw; }
+  .slide-media img { aspect-ratio: 4 / 3; }
+  .slide figcaption { font-size: 17px; }
+  .carousel-controls { justify-content: space-between; }
+}
+
+.craft-section .section-head { margin-bottom: 44px; }
+.pro-carousel + .pro-carousel { padding-top: 0; }
+.upload-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.upload-row select, .edit-photo-fields select {
+  font: 300 14px var(--sans); color: var(--ink); background: var(--ivory);
+  border: 1px solid var(--line-strong); padding: 10px 12px;
+}
+.edit-photo-fields { display: grid; gap: 8px; min-width: 0; }

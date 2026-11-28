@@ -226,7 +226,7 @@
   async function loadPublicArtisans() {
     const [providers, photos, reviews] = await Promise.all([
       sb.get("public_providers", "select=*"),
-      sb.get("provider_photos", "select=provider_id,path,caption,position&order=position.asc,created_at.asc"),
+      sb.get("provider_photos", "select=provider_id,path,caption,position,kind&order=position.asc,created_at.asc"),
       sb.get("reviews", "select=provider_id,rating,body,author_display,piece_label,created_at&order=created_at.desc")
     ]);
     return providers.map((p) => {
@@ -247,7 +247,9 @@
         specialties: p.specialties || [],
         bio: p.bio || "",
         phone: p.phone, email: p.email, website: p.website,
-        gallery: photos.filter((x) => x.provider_id === p.id)
+        process: photos.filter((x) => x.provider_id === p.id && x.kind === "process")
+          .map((x) => ({ src: sb.publicUrl("portfolio", x.path), caption: x.caption })),
+        gallery: photos.filter((x) => x.provider_id === p.id && x.kind !== "process")
           .map((x) => ({ src: sb.publicUrl("portfolio", x.path), caption: x.caption })),
         reviews: reviews.filter((r) => r.provider_id === p.id).map((r) => ({
           author: r.author_display, piece: r.piece_label, text: r.body, rating: r.rating, date: monthYear(r.created_at)

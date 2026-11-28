@@ -77,9 +77,16 @@
         <div class="edit-gallery">
           <div class="edit-gallery-head">
             <h3>Photos of your work</h3>
-            <label class="btn btn-ghost upload-btn">Add photos<input type="file" id="e-upload" accept="image/*" multiple hidden></label>
+            <div class="upload-row">
+              <label class="sr-only" for="e-upload-kind">Add as</label>
+              <select id="e-upload-kind">
+                <option value="process">At the bench (workmanship)</option>
+                <option value="finished">Finished piece</option>
+              </select>
+              <label class="btn btn-ghost upload-btn">Add photos<input type="file" id="e-upload" accept="image/*" multiple hidden></label>
+            </div>
           </div>
-          <p class="edit-note">The first photo is your cover. Use the arrows to reorder, and add a caption to each.</p>
+          <p class="edit-note">Show your hands at work as well as the finished piece: tying springs, stitching, tufting, refinishing. Your first workmanship photo is your cover. Use the arrows to reorder, and add a caption to each.</p>
           <ol class="edit-photos" id="e-photos"></ol>
         </div>
 

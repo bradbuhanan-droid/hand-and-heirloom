@@ -37,7 +37,7 @@ The database enforces privacy. The website can't override it, because every requ
 - **Payments**: only the server can mark something as paid, and only after Stripe confirms it with a signed message.
 - **Reviews**: only from the client of a delivered commission, once, shown with first name and last initial.
 
-`supabase/tests/privacy_test.py` checks all of this: 68 checks covering every kind of user. See [docs/SETUP.md](docs/SETUP.md#checking-the-privacy-rules).
+`supabase/tests/privacy_test.py` checks all of this: 72 checks covering every kind of user. See [docs/SETUP.md](docs/SETUP.md#checking-the-privacy-rules).
 
 ## Your fee
 

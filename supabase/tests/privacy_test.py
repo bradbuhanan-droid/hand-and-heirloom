@@ -281,6 +281,21 @@ def main():
           db.run("select count(*) from provider_photos where provider_id = %s", (P3,), role="anon")[0][0] == 0)
     check("a provider cannot add photos to another studio",
           db.denied("insert into provider_photos (provider_id, path) values (%s, %s)", (P2, f"{P2}/z.jpg"), as_user=p1))
+    db.run("insert into provider_photos (provider_id, path, caption, kind) values (%s, %s, 'Tying springs', 'process')", (P1, f"{P1}/bench.jpg"), as_user=p1)
+    check("a provider can add a workmanship photo",
+          db.run("select kind from provider_photos where path = %s", (f"{P1}/bench.jpg",), role="anon") == [("process",)])
+    db.run("update provider_photos set kind = 'finished' where path = %s", (f"{P1}/bench.jpg",), as_user=p1)
+    check("a provider can move a photo between workmanship and finished",
+          db.run("select kind from provider_photos where path = %s", (f"{P1}/bench.jpg",))[0][0] == "finished")
+    db.run("update provider_photos set kind = 'process' where provider_id = %s", (P1,), as_user=p2)
+    check("a provider cannot recategorise another studio's photos",
+          db.run("select count(*) from provider_photos where provider_id = %s and kind = 'process'", (P1,))[0][0] == 0)
+    try:
+        db.run("insert into provider_photos (provider_id, path, kind) values (%s, %s, 'other')", (P1, f"{P1}/x.jpg"), as_user=p1)
+        bad_kind_rejected = False
+    except psycopg2.errors.CheckViolation:
+        bad_kind_rejected = True
+    check("photo kind must be 'process' or 'finished'", bad_kind_rejected)
 
     print("\nRequests can't be reopened")
     db.run("update requests set status = 'closed' where id = %s", (r2,), as_user=c2)
