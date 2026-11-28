@@ -58,58 +58,164 @@ HH.whenReady(function () {
               ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}
             </figure>`).join("")}
         </div>
-        <div class="carousel-controls">
-          <button type="button" class="carousel-prev" aria-label="Previous photo">←</button>
-          <span class="carousel-count" aria-live="polite"></span>
-          <button type="button" class="carousel-next" aria-label="Next photo">→</button>
-        </div>
       </div>`;
   };
+
+  /*
+   * Carousels drift slowly and continuously in an endless loop. Each photo
+   * blends into the next (see styles.css). Motion pauses on hover, keyboard
+   * focus, while the photo viewer is open, or when off screen; visitors can
+   * drag or swipe it, and there's a Pause button. With "reduce motion" set
+   * on the device, the strip stays still and simply scrolls by swipe.
+   */
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   HH.initCarousels = function (root = document) {
     $$("[data-carousel]:not([data-ready])", root).forEach((c) => {
       c.dataset.ready = "1";
       const track = $(".carousel-track", c);
+      // Older markup may still carry arrow controls; they're no longer used.
+      $$(".carousel-controls", c).forEach((el) => el.remove());
       const slides = $$(".slide", c);
-      const prev = $(".carousel-prev", c);
-      const next = $(".carousel-next", c);
-      const count = $(".carousel-count", c);
-      if (slides.length < 2) { $(".carousel-controls", c).hidden = true; return; }
+      const setCurrent = (el) => $$(".slide", c).forEach((s) => s.classList.toggle("is-current", s === el));
+      if (slides.length < 2 || reduceMotion) {
+        c.classList.add("is-still");
+        setCurrent(slides[0]);
+        if (slides.length > 1) {
+          // Still strip: the caption follows whichever photo is in view.
+          track.addEventListener("scroll", () => setCurrent(centerSlide()), { passive: true });
+        }
+        return;
+      }
 
-      const pad = () => parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
-      const current = () => {
-        let best = 0, dist = Infinity;
-        slides.forEach((s, i) => {
-          const d = Math.abs(s.offsetLeft - pad() - track.scrollLeft);
-          if (d < dist) { dist = d; best = i; }
+      // Move the slides onto a strip that slides sideways, and add a second
+      // copy so the loop never shows an end.
+      const strip = document.createElement("div");
+      strip.className = "carousel-strip";
+      slides.forEach((s) => strip.appendChild(s));
+      slides.forEach((s) => {
+        const clone = s.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        $$("button, a", clone).forEach((el) => el.setAttribute("tabindex", "-1"));
+        strip.appendChild(clone);
+      });
+      track.appendChild(strip);
+      c.classList.add("is-moving");
+
+      // One caption stays put in the corner and changes to describe the photo
+      // in the middle, while the photos glide behind it.
+      const cap = document.createElement("p");
+      cap.className = "carousel-caption";
+      cap.setAttribute("aria-hidden", "true"); // each photo keeps its own alt text
+      track.appendChild(cap);
+      let capFor = null;
+      const showCaption = (slide) => {
+        if (!slide || slide === capFor) return;
+        capFor = slide;
+        const text = (slide.querySelector("figcaption") || {}).textContent || "";
+        cap.classList.add("is-changing");
+        setTimeout(() => { cap.textContent = text; cap.classList.remove("is-changing"); }, 350);
+      };
+
+      const pause = document.createElement("button");
+      pause.type = "button";
+      pause.className = "carousel-pause";
+      pause.textContent = "Pause";
+      pause.setAttribute("aria-pressed", "false");
+      c.appendChild(pause);
+
+      const all = $$(".slide", strip);
+      const loopWidth = () => all[slides.length].offsetLeft - all[0].offsetLeft;
+      function centerSlide() {
+        const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
+        let best = null, dist = Infinity;
+        $$(".slide", c).forEach((s) => {
+          const r = s.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - mid);
+          if (d < dist) { dist = d; best = s; }
         });
         return best;
+      }
+
+      const SPEED = window.innerWidth < 700 ? 18 : 26; // pixels per second: slow
+      let offset = 0;
+      let last = 0;
+      let stopped = false;         // the Pause button
+      let hovering = false, focused = false, dragging = false, visible = true;
+      let sinceCaption = 0;
+
+      const wrap = () => {
+        const w = loopWidth();
+        if (w > 0) offset = ((offset % w) + w) % w;
       };
-      const go = (i) => {
-        const n = Math.max(0, Math.min(slides.length - 1, i));
-        track.scrollTo({ left: slides[n].offsetLeft - pad(), behavior: "smooth" });
-      };
-      const update = () => {
-        const i = current();
-        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-        count.textContent = `${atEnd ? slides.length : i + 1} / ${slides.length}`;
-        prev.disabled = track.scrollLeft <= 4;
-        next.disabled = atEnd;
-      };
-      prev.addEventListener("click", () => go(current() - 1));
-      next.addEventListener("click", () => go(current() + 1));
-      track.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") { e.preventDefault(); go(current() + 1); }
-        if (e.key === "ArrowLeft") { e.preventDefault(); go(current() - 1); }
+      const paint = () => { strip.style.transform = `translate3d(${-offset}px, 0, 0)`; };
+
+      function frame(t) {
+        const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
+        last = t;
+        const lightboxOpen = document.querySelector("dialog[open]");
+        if (!stopped && !hovering && !focused && !dragging && visible && !document.hidden && !lightboxOpen) {
+          offset += SPEED * dt;
+          wrap();
+          paint();
+        }
+        sinceCaption += dt;
+        if (sinceCaption > 0.25) { sinceCaption = 0; const s = centerSlide(); setCurrent(s); showCaption(s); }
+        requestAnimationFrame(frame);
+      }
+
+      // Pause while the pointer rests on it (desktop), or a photo has focus.
+      track.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovering = true; });
+      track.addEventListener("pointerleave", () => { hovering = false; });
+      // Keyboard focus pauses; a mouse click shouldn't leave it stuck paused.
+      c.addEventListener("focusin", (e) => { focused = e.target !== pause && e.target.matches(":focus-visible"); });
+      c.addEventListener("focusout", () => { focused = false; });
+      pause.addEventListener("click", () => {
+        stopped = !stopped;
+        pause.textContent = stopped ? "Play" : "Pause";
+        pause.setAttribute("aria-pressed", String(stopped));
       });
-      let ticking = false;
-      track.addEventListener("scroll", () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => { update(); ticking = false; });
-      }, { passive: true });
-      window.addEventListener("resize", update);
-      update();
+
+      // Drag or swipe to move it by hand. A drag doesn't count as a click.
+      let startX = 0, startOffset = 0, moved = 0, pointerId = null;
+      track.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startOffset = offset;
+        moved = 0;
+        dragging = true;
+      });
+      track.addEventListener("pointermove", (e) => {
+        if (!dragging || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        moved = Math.max(moved, Math.abs(dx));
+        if (moved > 6 && !track.hasPointerCapture(e.pointerId)) {
+          try { track.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+        }
+        offset = startOffset - dx;
+        wrap();
+        paint();
+      });
+      const endDrag = () => { dragging = false; pointerId = null; };
+      track.addEventListener("pointerup", endDrag);
+      track.addEventListener("pointercancel", endDrag);
+      track.addEventListener("click", (e) => {
+        if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; }
+      }, true);
+      track.addEventListener("dragstart", (e) => e.preventDefault());
+      track.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { offset += track.clientWidth * 0.6; wrap(); paint(); }
+        if (e.key === "ArrowLeft") { offset -= track.clientWidth * 0.6; wrap(); paint(); }
+      });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(c);
+      }
+      window.addEventListener("resize", () => { wrap(); paint(); });
+      setCurrent(centerSlide());
+      showCaption(centerSlide());
+      requestAnimationFrame(frame);
     });
   };
 

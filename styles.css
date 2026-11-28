@@ -791,3 +791,83 @@ button.slide-media:hover img { transform: scale(1.025); }
   border: 1px solid var(--line-strong); padding: 10px 12px;
 }
 .edit-photo-fields { display: grid; gap: 8px; min-width: 0; }
+
+/* =========================================================
+   Carousel: one continuous strip. Each photo overlaps the one before it
+   and fades in over it, so there's no gap or seam between photos.
+   ========================================================= */
+.carousel { --blend: clamp(70px, 10vw, 180px); }
+.carousel-track { gap: 0; }
+.slide { position: relative; isolation: isolate; }
+.slide + .slide {
+  margin-left: calc(-1 * var(--blend));
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--blend));
+          mask-image: linear-gradient(to right, transparent 0, #000 var(--blend));
+}
+/* later photos sit on top of earlier ones, so each fades in over the last */
+.slide-media img { transition: none; }
+button.slide-media:hover img { transform: none; }
+button.slide-media:hover { filter: brightness(1.04); }
+
+/* captions sit on the photo, clear of the blended edge */
+.slide figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  padding: 70px 26px 22px;
+  color: #fbf8f3; font: italic 300 21px/1.35 var(--serif);
+  text-shadow: 0 1px 12px rgba(0,0,0,.35);
+  background: linear-gradient(to bottom, transparent, rgba(20,16,12,.58));
+  pointer-events: none;
+}
+.slide + .slide figcaption { padding-left: calc(var(--blend) + 22px); }
+.why .slide figcaption { color: #fbf8f3; }
+
+@media (max-width: 600px) {
+  .carousel { --blend: 44px; }
+  .slide figcaption { font-size: 17px; padding: 50px 18px 16px; }
+  .slide + .slide figcaption { padding-left: calc(var(--blend) + 16px); }
+}
+.slide figcaption { opacity: 0; transition: opacity .6s var(--ease); }
+.slide.is-current figcaption { opacity: 1; }
+.slide:not(:last-child) figcaption { padding-right: calc(var(--blend) + 22px); }
+@media (max-width: 600px) {
+  .slide:not(:last-child) figcaption { padding-right: calc(var(--blend) + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .slide figcaption { transition: none; } }
+
+/* =========================================================
+   Carousel motion: a slow, continuous drift
+   ========================================================= */
+.carousel { position: relative; }
+.carousel.is-moving .carousel-track {
+  overflow: hidden; scroll-snap-type: none;
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.carousel.is-moving .carousel-track:active { cursor: grabbing; }
+.carousel-strip { display: flex; will-change: transform; }
+.carousel.is-moving .slide { scroll-snap-align: none; }
+.carousel.is-moving img { -webkit-user-drag: none; }
+.carousel-controls { display: none !important; }
+.carousel-pause {
+  display: block; margin: 16px var(--gutter) 0 auto;
+  background: none; border: 0; padding: 6px 0; cursor: pointer;
+  font: 400 11px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.carousel-pause:hover { color: var(--ink); }
+.carousel.is-still .carousel-track { scroll-snap-type: x proximity; }
+/* Moving strip: a single fixed caption instead of captions riding on photos */
+.carousel.is-moving .carousel-track { padding-bottom: 0; }
+.carousel.is-moving .slide figcaption { display: none; }
+.carousel-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0;
+  padding: 80px var(--gutter) 24px calc(var(--gutter) + 26px);
+  color: #fbf8f3; font: italic 300 22px/1.35 var(--serif);
+  text-shadow: 0 1px 12px rgba(0,0,0,.35);
+  background: linear-gradient(to bottom, transparent, rgba(20,16,12,.55));
+  pointer-events: none;
+  transition: opacity .35s var(--ease);
+}
+.carousel-caption.is-changing { opacity: 0; }
+@media (max-width: 600px) {
+  .carousel-caption { font-size: 17px; padding: 54px 20px 16px; }
+}
