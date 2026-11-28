@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com https://*.supabase.co data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Artisan — Hand &amp; Heirloom Co.</title>
   <meta name="description" content="A master upholsterer of Hand & Heirloom Co.: their work and their clients' words.">
@@ -25,6 +25,7 @@
       <a href="providers.html">← All Artisans</a>
       <a href="#work">Work</a>
       <a href="#reviews">Client Reviews</a>
+      <a href="account.html" class="nav-signin">Sign in</a>
     </nav>
     <button class="btn btn-ghost nav-cta" id="nav-request">Request a Consultation</button>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
@@ -93,6 +94,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/live.js"></script>
   <script src="js/app.js"></script>
   <script src="js/providers.js"></script>
 </body>

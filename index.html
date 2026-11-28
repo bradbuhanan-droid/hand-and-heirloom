@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com https://*.supabase.co data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Hand &amp; Heirloom Co. — Master Upholsterers, Near You</title>
   <meta name="description" content="Hand & Heirloom Co. connects owners of fine furniture with master upholsterers near them, and handles the white-glove logistics in between.">
@@ -23,6 +23,7 @@
     <nav class="nav-links nav-links-simple" aria-label="Main">
       <a href="clients.html">For Clients</a>
       <a href="artisans.html">For Artisans</a>
+      <a href="account.html" class="nav-signin">Sign in</a>
     </nav>
   </header>
 
@@ -80,6 +81,8 @@
   </footer>
 
   <script src="js/data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/live.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

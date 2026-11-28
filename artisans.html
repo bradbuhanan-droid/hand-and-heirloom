@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://images.unsplash.com https://*.supabase.co data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>For Artisans — Hand &amp; Heirloom Co.</title>
   <meta name="description" content="Master upholsterers: join Hand & Heirloom Co.. Commissions suited to your craft, with scheduling and freight handled for you.">
@@ -26,6 +26,7 @@
       <a href="#process">How It Works</a>
       <a href="providers.html">Our Artisans</a>
       <a href="clients.html" class="nav-switch">Looking for an artisan? →</a>
+      <a href="account.html" class="nav-signin">Sign in</a>
     </nav>
     <a class="btn btn-ghost nav-cta" href="#apply">Apply to Join</a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
@@ -100,6 +101,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/live.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

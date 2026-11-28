@@ -1,5 +1,5 @@
 /* Hand & Heirloom Co.: artisan directory, profile pages and profile editor */
-(function () {
+HH.whenReady(function () {
   "use strict";
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -83,9 +83,15 @@
 
   function renderProfile() {
     document.title = `${a.name}, ${a.studio} — Hand & Heirloom Co.`;
-    const years = new Date().getFullYear() - a.since;
+    const years = a.since ? new Date().getFullYear() - a.since : "—";
     const rating = avg(a);
     const cover = a.gallery[0];
+    // Contact details appear only if the artisan chose to share them.
+    const contact = [
+      a.phone ? `<a href="tel:${attr(a.phone.replace(/[^\d+]/g, ""))}">${esc(a.phone)}</a>` : "",
+      a.email ? `<a href="mailto:${attr(a.email)}">${esc(a.email)}</a>` : "",
+      a.website && /^https:\/\//.test(a.website) ? `<a href="${attr(a.website)}" rel="noopener nofollow" target="_blank">Website</a>` : ""
+    ].filter(Boolean);
     root.innerHTML = `
       <section class="pro-hero page-top">
         <div class="pro-hero-copy">
@@ -94,11 +100,12 @@
           <p class="lede reveal">${esc(a.bio)}</p>
           <ul class="pro-facts reveal">
             <li><strong>${years}</strong><span>years at the bench</span></li>
-            <li><strong>${a.pieces.toLocaleString()}</strong><span>pieces restored</span></li>
-            <li><strong>${rating.toFixed(1)}</strong><span>${a.reviews.length} client reviews</span></li>
-            <li><strong>~${a.leadWeeks} wks</strong><span>current lead time</span></li>
+            <li><strong>${(a.pieces || 0).toLocaleString()}</strong><span>pieces restored</span></li>
+            <li><strong>${rating ? rating.toFixed(1) : "New"}</strong><span>${a.reviews.length} client reviews</span></li>
+            <li><strong>${a.leadWeeks ? "~" + a.leadWeeks + " wks" : "—"}</strong><span>current lead time</span></li>
           </ul>
           <p class="pro-specs reveal">${a.specialties.map((s) => `<span>${esc(s)}</span>`).join("")}</p>
+          ${contact.length ? `<p class="pro-contact reveal">${contact.join(" &nbsp;·&nbsp; ")}</p>` : ""}
           <div class="home-actions reveal">
             <button class="btn btn-solid" data-request>Request a consultation</button>
             <button class="btn btn-link" id="edit-open">Is this your studio? Edit profile</button>
@@ -298,7 +305,12 @@
     toast("Original profile restored.");
   });
 
-  root.addEventListener("click", (e) => { if (e.target.closest("#edit-open")) openEditor(); });
+  root.addEventListener("click", (e) => {
+    if (!e.target.closest("#edit-open")) return;
+    // Live site: artisans edit their profile from their own signed-in account.
+    if (HH.live) location.href = "account.html#profile";
+    else openEditor();
+  });
   $(".modal-close", ed).addEventListener("click", () => ed.close());
-  if (new URLSearchParams(location.search).get("edit") === "1") openEditor();
-})();
+  if (!HH.live && new URLSearchParams(location.search).get("edit") === "1") openEditor();
+});

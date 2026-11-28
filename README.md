@@ -4,55 +4,65 @@
 
 A website that connects owners of high-end furniture with master upholsterers near them, and handles the white-glove shipping in between.
 
-It's plain HTML, CSS and JavaScript, so there's nothing to install or build. It's hosted free on **GitHub Pages**, and the site updates on its own every time you push to `main`.
+The website itself is plain HTML, CSS and JavaScript, so there's nothing to install or build. It's hosted free on **GitHub Pages** and updates every time you push to `main`. Accounts, private data and payments run on **Supabase** and **Stripe Connect**.
 
-## What's on the site
+## Two modes
 
-The site has three pages. The homepage sends each visitor to the right one.
+| | Preview mode (now) | Live mode |
+|---|---|---|
+| Turned on by | `js/config.js` left empty | Your Supabase details in `js/config.js` |
+| Artisans | Sample studios from `js/data.js` | Real, approved studios |
+| Requests and applications | Not sent; forms say so | Sent, from signed-in accounts |
+| Payments | None | Stripe Checkout, with your fee taken automatically |
+
+To go live, follow **[docs/SETUP.md](docs/SETUP.md)**.
+
+## Pages
 
 | Page | Who it's for | What's on it |
 |---|---|---|
-| `index.html` | Everyone | What Hand & Heirloom Co. is, a photo, and two clear paths: "I have a piece to restore" and "I am an upholsterer" |
-| `clients.html` | Furniture owners | Artisan finder (city, ZIP or "use my location", specialty filters, profiles, consultation requests), how it works, shipping options, and the **Commission Journal** tracker (try `HH-2041`) |
-| `artisans.html` | Upholsterers | Why join, how joining works, and the application form |
-| `providers.html` | Everyone | Directory of all artisans, with search and specialty filters |
-| `provider.html?id=…` | Everyone | One artisan's profile: photos of their work (click to enlarge), details and client reviews. Includes **Edit profile** for the artisan |
+| `index.html` | Everyone | What Hand & Heirloom Co. is, and two clear paths: "I have a piece to restore" and "I am an upholsterer" |
+| `clients.html` | Furniture owners | Artisan finder (city, ZIP or "use my location", specialty filters), how it works, shipping options, request a consultation |
+| `artisans.html` | Upholsterers | Why join, how joining works, apply |
+| `providers.html` | Everyone | Directory of approved artisans |
+| `provider.html?id=…` | Everyone | One artisan's work, details, shared contact information and client reviews |
+| `account.html` | Signed-in users | Client, artisan and admin dashboards (live mode) |
 
-Photos are linked from Unsplash (free license). To use your own, replace the `img` addresses in the HTML files.
+## How private information is protected
 
-## Edit content on GitHub
+The database enforces privacy. The website can't override it, because every request runs with the signed-in person's own permissions.
 
-All the artisans, cities and sample commissions live in [`js/data.js`](js/data.js). To change them, open that file on GitHub, click the pencil, edit and commit. The live site updates in about a minute.
+- **Artisans**: the public sees a studio only after the artisan publishes it **and** you approve it. Phone, email and website are shown only if the artisan switches each one on. Legal name, address and payout details are never public, and bank details stay with Stripe.
+- **Clients**: an artisan sees a request (the piece, photos and a general area) only after being introduced to it. They see the client's name, contact details and address only once the client **moves forward by paying the deposit**, and lose that access if the commission is cancelled. Other artisans never see the client.
+- **Payments**: only the server can mark something as paid, and only after Stripe confirms it with a signed message.
+- **Reviews**: only from the client of a delivered commission, once, shown with first name and last initial.
 
-## Artisan profile editing (preview)
+`supabase/tests/privacy_test.py` checks all of this: 68 checks covering every kind of user. See [docs/SETUP.md](docs/SETUP.md#checking-the-privacy-rules).
 
-On any profile page, **Edit profile** lets an artisan change their studio details, specialties, lead time and bio, and add, caption, reorder or remove photos of their work. For now these edits are saved only in the browser where they were made, so other visitors won't see them. Making edits public needs two more pieces:
+## Your fee
 
-1. **Studio sign-in**, so only the artisan can edit their own page.
-2. **A place to store profiles and photos**, such as a database with file storage (Supabase or Firebase, for example).
+When a client moves forward, Stripe splits the payment. Your percentage goes to you and the rest goes to the artisan. The same happens with the balance on delivery. The default is **15%, deducted from the artisan's payment**. You can change the percentage, or charge it to the client as a service fee instead, in the `platform_settings` table. Each quote locks in the fee that applied when it was sent.
 
-Client reviews are display-only. They should come only from clients whose commission was delivered, which also needs the backend.
+## Project layout
+
+```
+index.html, clients.html, artisans.html, providers.html, provider.html, account.html
+styles.css
+js/data.js        sample content for preview mode
+js/config.js      Supabase connection (empty = preview mode)
+js/live.js        sign-in, data and file access
+js/app.js         shared page behaviour, finder, request form
+js/providers.js   directory and profile pages
+js/account.js     account dashboards
+supabase/migrations/   database tables and privacy rules
+supabase/functions/    server code for Stripe (checkout, webhook, artisan payouts)
+supabase/tests/        privacy tests
+```
 
 ## Run it locally
-
-Open `index.html` in a browser. Or run a local server with:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-## Publish on GitHub Pages (one time)
-
-1. Create an empty repo on GitHub, for example `hand-and-heirloom`.
-2. Push this folder:
-   ```bash
-   git remote add origin https://github.com/<you>/hand-and-heirloom.git
-   git push -u origin main
-   ```
-3. On GitHub, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-
-The workflow in `.github/workflows/pages.yml` publishes the site to `https://<you>.github.io/hand-and-heirloom/`. To use a custom domain such as `handandheirloom.com`, add it under Settings → Pages.
-
-## Not built yet
-
-This is the front end only. Consultation requests and artisan applications are saved in the visitor's own browser and aren't sent anywhere yet. The next step is a backend (accounts, payments, real shipment tracking), or a form service as a first step.
+Then open http://localhost:8000.
