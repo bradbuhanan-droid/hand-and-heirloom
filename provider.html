@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artisan — Hand &amp; Heirloom</title>
+  <meta name="description" content="A master upholsterer of Hand & Heirloom: their work and their clients' words.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="nav" id="nav">
+    <a href="index.html" class="wordmark" aria-label="Hand and Heirloom, home">
+      <span class="wordmark-mark">H<em>&amp;</em>H</span>
+      <span class="wordmark-text">Hand &amp; Heirloom</span>
+    </a>
+    <span class="nav-badge">Our Artisans</span>
+    <nav class="nav-links" aria-label="Main">
+      <a href="providers.html">← All Artisans</a>
+      <a href="#work">Work</a>
+      <a href="#reviews">Client Reviews</a>
+    </nav>
+    <button class="btn btn-ghost nav-cta" id="nav-request">Request a Consultation</button>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main id="profile"></main>
+
+  <footer class="footer footer-slim">
+    <span class="wordmark-mark">H<em>&amp;</em>H</span>
+    <p class="footer-tag">Connecting incredible hands, with your heart.</p>
+    <p class="footer-fine">© <span id="year"></span> Hand &amp; Heirloom &nbsp;·&nbsp; <a href="providers.html">All Artisans</a> &nbsp;·&nbsp; <a href="clients.html">For Clients</a></p>
+  </footer>
+
+  <!-- Consultation request (shared with clients page) -->
+  <dialog class="modal" id="modal">
+    <button class="modal-close" aria-label="Close">×</button>
+    <div class="modal-body" id="modal-body"></div>
+  </dialog>
+
+  <!-- Photo viewer -->
+  <dialog class="lightbox" id="lightbox">
+    <button class="modal-close" aria-label="Close">×</button>
+    <button class="lb-nav lb-prev" aria-label="Previous photo">‹</button>
+    <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+    <button class="lb-nav lb-next" aria-label="Next photo">›</button>
+  </dialog>
+
+  <!-- Profile editor -->
+  <dialog class="modal editor" id="editor">
+    <button class="modal-close" aria-label="Close">×</button>
+    <div class="modal-body">
+      <form id="edit-form" class="modal-pad edit-form">
+        <p class="eyebrow">Your studio</p>
+        <h2>Edit <em>your profile.</em></h2>
+        <p class="edit-note">Preview: changes are saved in this browser only. Once studio sign-in is connected, only you will be able to edit this page and every client will see your changes.</p>
+
+        <div class="edit-grid">
+          <div class="field"><label for="e-studio">Studio name</label><input id="e-studio" required></div>
+          <div class="field"><label for="e-city">City</label><input id="e-city" required></div>
+          <div class="field"><label for="e-lead">Current lead time (weeks)</label><input id="e-lead" type="number" min="1" max="52" required></div>
+          <div class="field"><label for="e-since">At the bench since</label><input id="e-since" type="number" min="1940" max="2030" required></div>
+          <div class="field field-wide"><label for="e-bio">About your studio</label><textarea id="e-bio" rows="4" required></textarea></div>
+          <fieldset class="field-wide edit-specs">
+            <legend>Specialties</legend>
+            <div id="e-specs"></div>
+          </fieldset>
+        </div>
+
+        <div class="edit-gallery">
+          <div class="edit-gallery-head">
+            <h3>Photos of your work</h3>
+            <label class="btn btn-ghost upload-btn">Add photos<input type="file" id="e-upload" accept="image/*" multiple hidden></label>
+          </div>
+          <p class="edit-note">The first photo is your cover. Use the arrows to reorder, and add a caption to each.</p>
+          <ol class="edit-photos" id="e-photos"></ol>
+        </div>
+
+        <div class="edit-actions">
+          <button class="btn btn-link" type="button" id="e-reset">Restore original profile</button>
+          <button class="btn btn-solid" type="submit">Save profile</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/providers.js"></script>
+</body>
+</html>

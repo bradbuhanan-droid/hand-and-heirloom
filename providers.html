@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our Artisans — Hand &amp; Heirloom</title>
+  <meta name="description" content="Meet the master upholsterers of Hand & Heirloom: their work, their studios and what their clients say.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="nav" id="nav">
+    <a href="index.html" class="wordmark" aria-label="Hand and Heirloom, home">
+      <span class="wordmark-mark">H<em>&amp;</em>H</span>
+      <span class="wordmark-text">Hand &amp; Heirloom</span>
+    </a>
+    <span class="nav-badge">Our Artisans</span>
+    <nav class="nav-links" aria-label="Main">
+      <a href="clients.html">Find by Location</a>
+      <a href="clients.html#logistics">Track a Piece</a>
+      <a href="artisans.html" class="nav-switch">Are you an artisan? →</a>
+    </nav>
+    <a class="btn btn-ghost nav-cta" href="clients.html">Begin a Commission</a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="page-top directory">
+      <header class="section-head reveal">
+        <p class="eyebrow">Our Artisans</p>
+        <h1 class="page-title">The hands <em>of the house.</em></h1>
+        <p class="section-sub">Every studio is visited in person before it joins. Browse their work and read what their clients say.</p>
+      </header>
+
+      <div class="directory-bar reveal">
+        <div class="field">
+          <label for="dir-search">Search</label>
+          <input id="dir-search" type="search" placeholder="Name, studio or city">
+        </div>
+      </div>
+      <div class="chips" id="dir-chips" role="group" aria-label="Filter by specialty"></div>
+      <p class="finder-status" id="dir-status" aria-live="polite"></p>
+      <div class="directory-grid" id="directory"></div>
+
+      <p class="directory-note reveal">Are you one of our artisans? Open your profile and choose <strong>Edit profile</strong> to update your photos and details.</p>
+    </section>
+  </main>
+
+  <footer class="footer footer-slim">
+    <span class="wordmark-mark">H<em>&amp;</em>H</span>
+    <p class="footer-tag">Connecting incredible hands, with your heart.</p>
+    <p class="footer-fine">© <span id="year"></span> Hand &amp; Heirloom &nbsp;·&nbsp; <a href="index.html">Home</a> &nbsp;·&nbsp; <a href="clients.html">For Clients</a> &nbsp;·&nbsp; <a href="artisans.html">For Artisans</a></p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/providers.js"></script>
+</body>
+</html>

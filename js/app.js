@@ -9,6 +9,19 @@
   const byId = (id) => HH.artisans.find((a) => a.id === id);
   const metroBy = (key) => HH.metros.find((m) => m.key === key);
 
+  /* ---------- Profile edits made by artisans (saved in this browser) ---------- */
+  HH.PROFILE_STORE = "hh.profiles";
+  HH.loadProfileEdits = function () {
+    try { return JSON.parse(localStorage.getItem(HH.PROFILE_STORE)) || {}; } catch (e) { return {}; }
+  };
+  HH.originals = JSON.parse(JSON.stringify(HH.artisans));
+  const edits = HH.loadProfileEdits();
+  HH.artisans.forEach((a) => { if (edits[a.id]) Object.assign(a, edits[a.id]); });
+
+  const coverStyle = (a) => a.gallery && a.gallery[0]
+    ? ` style="background-image:url('${String(a.gallery[0].src).replace(/'/g, "%27")}');background-size:cover;background-position:center"` : "";
+  HH.coverStyle = coverStyle;
+
   const state = { origin: null, radius: 150, specialty: "All" };
   let openArtisanRef = null; // set by the modal block, used by the finder
 
@@ -115,7 +128,7 @@
     const distLabel = dist == null ? "" : `<span class="card-distance">${dist < 1 ? "< 1" : Math.round(dist)} mi</span>`;
     return `
       <button class="card" data-artisan="${a.id}" aria-label="View ${esc(a.studio)}">
-        <div class="card-swatch ${a.fabric}">
+        <div class="card-swatch ${a.fabric}"${coverStyle(a)}>
           ${distLabel}
           <span class="card-initials">${initials(a.name)}</span>
         </div>
@@ -241,7 +254,7 @@
     if (!a) return;
     const years = new Date().getFullYear() - a.since;
     openModal(`
-      <div class="profile-hero ${a.fabric}"><span class="card-initials">${initials(a.name)}</span></div>
+      <div class="profile-hero ${a.fabric}"${coverStyle(a)}><span class="card-initials">${initials(a.name)}</span></div>
       <div class="profile-grid">
         <div class="profile-main">
           <h2>${esc(a.name)}</h2>
@@ -254,6 +267,7 @@
             <li><span>Current lead time</span><span>about ${a.leadWeeks} weeks</span></li>
             <li><span>Specialties</span><span>${a.specialties.map(esc).join(", ")}</span></li>
           </ul>
+          <a class="profile-link" href="provider.html?id=${a.id}">See their work and client reviews →</a>
         </div>
         <div class="profile-side">
           <form class="commission-form" data-artisan="${a.id}">
@@ -266,6 +280,8 @@
   }
 
   openArtisanRef = openArtisan;
+  HH.openArtisan = openArtisan;
+  HH.toast = toast;
 
   function openCommission() {
     openModal(`
@@ -312,6 +328,7 @@
   body.addEventListener("click", (e) => {
     const t = e.target.closest("[data-track]");
     if (!t) return;
+    if (!$("#journal")) { location.href = `clients.html?track=${encodeURIComponent(t.dataset.track)}#logistics`; return; }
     modal.close();
     $("#track-code").value = t.dataset.track;
     track(t.dataset.track);
@@ -337,15 +354,23 @@
         ${c.steps.map((s) => `<li class="${s.state}"><strong>${esc(s.label)}</strong><span>${esc(s.date)}</span></li>`).join("")}
       </ol>`;
   }
-  $("#track-form").addEventListener("submit", (e) => { e.preventDefault(); track($("#track-code").value); });
-  $("#track-result").addEventListener("click", (e) => {
-    const s = e.target.closest("[data-sample]");
-    if (!s) return;
-    e.preventDefault();
-    $("#track-code").value = s.dataset.sample;
-    track(s.dataset.sample);
-  });
-  $("#track-result").innerHTML = `<p class="track-hint">Enter your commission number to see where your piece is, and whose hands it's in. Try <a href="#" data-sample="HH-2041">HH-2041</a>.</p>`;
+  if ($("#track-form")) {
+    $("#track-form").addEventListener("submit", (e) => { e.preventDefault(); track($("#track-code").value); });
+    $("#track-result").addEventListener("click", (e) => {
+      const s = e.target.closest("[data-sample]");
+      if (!s) return;
+      e.preventDefault();
+      $("#track-code").value = s.dataset.sample;
+      track(s.dataset.sample);
+    });
+    const fromLink = new URLSearchParams(location.search).get("track");
+    if (fromLink) {
+      $("#track-code").value = fromLink;
+      track(fromLink);
+    } else {
+      $("#track-result").innerHTML = `<p class="track-hint">Enter your commission number to see where your piece is, and whose hands it's in. Try <a href="#" data-sample="HH-2041">HH-2041</a>.</p>`;
+    }
+  }
   }
 
   /* ---------- Guild form (artisans page) ---------- */

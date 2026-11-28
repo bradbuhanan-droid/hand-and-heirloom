@@ -175,3 +175,58 @@ HH.commissions = {
     ]
   }
 };
+
+/* ---------------------------------------------------------------
+ * Work galleries and client reviews.
+ * Placeholder photos are linked from Unsplash (free license). To give an
+ * artisan their own photos, set `gallery` on that artisan above, e.g.
+ *   gallery: [{ src: "images/moreau-1.jpg", caption: "Louis XV bergère" }]
+ * Artisans can also add photos themselves from their profile page.
+ * ------------------------------------------------------------- */
+HH.photoPool = [
+  ["1573866926487-a1865558a9cf", "Chesterfield sofa, hand-rubbed leather"],
+  ["1763979628017-ea650631b0be", "Deep-button tufting, oxblood leather"],
+  ["1794741169432-d3a7df245267", "Carved armchair, re-seated in leather"],
+  ["1567538096630-e0c55bd6374c", "Tufted ivory leather chair"],
+  ["1567538096621-38d2284b23ff", "Tufted bergère in natural linen"],
+  ["1771876499965-72f0a702c45a", "Antique settee in teal velvet"],
+  ["1792269244087-57f1eb3b714d", "Pair of sofas in charcoal velvet"],
+  ["1780245994710-57d257faa5b9", "Chaise longue in crimson velvet"],
+  ["1760611519426-541dfb7fd5a0", "Wingback in red silk damask"],
+  ["1790163087760-2f1fa7d7207d", "Wingback in saffron wool"],
+  ["1685612213152-b995e1641013", "Vintage lounge chair, moss wool"],
+  ["1581325368274-24798f7da015", "Side chair, green leather seat"],
+  ["1769142218868-a7c6d52c197e", "Buttoned corduroy, detail"],
+  ["1785611715858-36d9ba1f5293", "Tufted leather, hand-finished"],
+  ["1787496994082-5e8cc6312408", "Reading chair in ivory bouclé"],
+  ["1769812343786-c8cdbd73f3cd", "Tufted sofas in bottle-green leather"],
+  ["1762803841519-25bb12e01579", "At the bench"]
+].map(([id, caption]) => ({ src: `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`, caption }));
+
+HH.reviewPool = [
+  ["Eleanor V.", "1920s wingback", "It was my father's chair. When it came home it held me exactly the way it held him. I cried, and I'm not ashamed of it."],
+  ["Marcus T.", "Chesterfield sofa", "Every button perfectly seated. The leather smells like a library. Worth every week of the wait."],
+  ["Priya S.", "Pair of slipper chairs", "They found the original springs could be saved and told me so, which saved me money. Honest and extraordinary."],
+  ["Jonathan & Claire R.", "Dining chairs (set of 8)", "Eight chairs, and every one matches to the millimetre. Our dinner guests keep asking who did them."],
+  ["Helena W.", "Louis XVI bergère", "They treated a two-hundred-year-old frame with more care than I would have. The provenance card is framed in our hall."],
+  ["David K.", "Mid-century lounge chair", "Original-spec foam and the most precise welting I have ever seen. It looks exactly as it did in 1958."],
+  ["Sofia M.", "Velvet chaise", "The collection and delivery were seamless. They placed it, unwrapped it, and even took the packaging away."],
+  ["Robert H.", "Leather club chairs", "Hand-stitched, hand-finished, and they look better than new. They look like they have always been ours."],
+  ["Amara O.", "Grandmother's settee", "I sent photos with a long letter about my grandmother. They read every word. You can feel it in the result."],
+  ["Thomas B.", "Channel-back sofa", "Impossibly clean lines. My designer, who is hard to impress, was impressed."],
+  ["Isabelle F.", "Antique fauteuil", "They advised against the fabric I'd chosen, gently, and they were right. It's perfect."],
+  ["Charles N.", "Yacht saloon seating", "Survived a full season of sun and salt without a mark. Beautiful and practical."]
+];
+
+const reviewMonths = ["Nov 2026", "Oct 2026", "Sep 2026", "Aug 2026", "Jun 2026", "Apr 2026"];
+HH.artisans.forEach((a, i) => {
+  if (!a.gallery) {
+    a.gallery = [0, 1, 2, 3, 4, 5].map((k) => HH.photoPool[(i * 3 + k * 5) % HH.photoPool.length]);
+  }
+  if (!a.reviews) {
+    a.reviews = [0, 1, 2].map((k) => {
+      const [author, piece, text] = HH.reviewPool[(i * 2 + k * 5) % HH.reviewPool.length];
+      return { author, piece, text, rating: k === 2 && i % 3 === 0 ? 4 : 5, date: reviewMonths[(i + k) % reviewMonths.length] };
+    });
+  }
+});
