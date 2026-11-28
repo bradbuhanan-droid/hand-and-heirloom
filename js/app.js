@@ -170,7 +170,13 @@ HH.whenReady(function () {
     let list = HH.artisans.filter((a) => state.specialty === "All" || a.specialties.includes(state.specialty));
     let note = "";
 
-    if (state.origin) {
+    if (state.origin && !list.length) {
+      // Nobody to show at all, e.g. a brand-new live site, or a craft no studio offers yet.
+      note = HH.artisans.length
+        ? `No studios offer ${esc(state.specialty)} yet. Try another craft, or <a href="#" data-open-commission>send us your request</a> and our concierge will find the right hands.`
+        : `Our studios are joining now. <a href="#" data-open-commission>Send us your request</a> and our concierge will find the right artisan for your piece.`;
+      results.innerHTML = "";
+    } else if (state.origin) {
       list = list.map((a) => ({ a, d: miles(state.origin, a) })).sort((x, y) => x.d - y.d);
       const within = list.filter((x) => x.d <= state.radius);
       const where = esc(state.origin.label) + (state.origin.near ? ` (near ${esc(state.origin.near)})` : "");
@@ -187,6 +193,10 @@ HH.whenReady(function () {
       results.innerHTML = list.length
         ? list.map((a) => cardHTML(a, null)).join("")
         : `<p class="empty">No studios match that craft yet.</p>`;
+      if (!HH.artisans.length) {
+        note = `Our studios are joining now. <a href="#" data-open-commission>Send us your request</a> and our concierge will find the right artisan for your piece.`;
+        results.innerHTML = "";
+      }
     }
     if (HH.loadError) note = "We couldn't load our artisans just now. Please refresh the page in a moment.";
     status.innerHTML = note;
@@ -209,6 +219,8 @@ HH.whenReady(function () {
   $("#finder-form").addEventListener("submit", (e) => {
     e.preventDefault();
     state.radius = Number($("#finder-radius").value);
+    // Already located by the browser: keep that position rather than reading the text.
+    if ($("#finder-loc").value === "My location" && state.origin && state.origin.label === "your location") { render(); return; }
     search($("#finder-loc").value);
   });
   $("#finder-radius").addEventListener("change", (e) => {
@@ -358,7 +370,13 @@ HH.whenReady(function () {
       </div>`);
     fillForm($(".commission-form", body), true);
   }
-  $$("[data-open-commission]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); nav.classList.remove("open"); openCommission(); }));
+  // One listener for every "begin a commission" link, including ones added later.
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-open-commission]")) return;
+    e.preventDefault();
+    nav.classList.remove("open");
+    openCommission();
+  });
 
   async function submitLive(form) {
     const btn = form.querySelector('button[type="submit"]');
