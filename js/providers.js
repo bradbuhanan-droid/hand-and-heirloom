@@ -1,4 +1,4 @@
-/* Hand & Heirloom: artisan directory, profile pages and profile editor */
+/* Hand & Heirloom Co.: artisan directory, profile pages and profile editor */
 (function () {
   "use strict";
 
@@ -81,7 +81,7 @@
   }
 
   function renderProfile() {
-    document.title = `${a.name}, ${a.studio} — Hand & Heirloom`;
+    document.title = `${a.name}, ${a.studio} — Hand & Heirloom Co.`;
     const years = new Date().getFullYear() - a.since;
     const rating = avg(a);
     const cover = a.gallery[0];

@@ -1,4 +1,4 @@
-/* Hand & Heirloom — interactions */
+/* Hand & Heirloom Co. — interactions */
 (function () {
   "use strict";
 

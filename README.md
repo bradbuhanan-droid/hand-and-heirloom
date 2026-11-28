@@ -1,4 +1,4 @@
-# Hand & Heirloom
+# Hand & Heirloom Co.
 
 *Connecting incredible hands, with your heart.*
 
@@ -12,7 +12,7 @@ The site has three pages. The homepage sends each visitor to the right one.
 
 | Page | Who it's for | What's on it |
 |---|---|---|
-| `index.html` | Everyone | What Hand & Heirloom is, a photo, and two clear paths: "I have a piece to restore" and "I am an upholsterer" |
+| `index.html` | Everyone | What Hand & Heirloom Co. is, a photo, and two clear paths: "I have a piece to restore" and "I am an upholsterer" |
 | `clients.html` | Furniture owners | Artisan finder (city, ZIP or "use my location", specialty filters, profiles, consultation requests), how it works, shipping options, and the **Commission Journal** tracker (try `HH-2041`) |
 | `artisans.html` | Upholsterers | Why join, how joining works, and the application form |
 | `providers.html` | Everyone | Directory of all artisans, with search and specialty filters |

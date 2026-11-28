@@ -1,5 +1,5 @@
 /*
- * Hand & Heirloom — site content.
+ * Hand & Heirloom Co. — site content.
  * Edit this file directly on GitHub to add or change artisans, cities and
  * sample commissions. Every artisan below is a fictional placeholder.
  */
