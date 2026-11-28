@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For Clients — Hand &amp; Heirloom</title>
+  <meta name="description" content="Find a master upholsterer near you, request a consultation, and follow your piece every mile.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="nav" id="nav">
+    <a href="index.html" class="wordmark" aria-label="Hand and Heirloom, home">
+      <span class="wordmark-mark">H<em>&amp;</em>H</span>
+      <span class="wordmark-text">Hand &amp; Heirloom</span>
+    </a>
+    <span class="nav-badge">For Clients</span>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#artisans">Find an Artisan</a>
+      <a href="#experience">How It Works</a>
+      <a href="#logistics">Track a Piece</a>
+      <a href="artisans.html" class="nav-switch">Are you an artisan? →</a>
+    </nav>
+    <button class="btn btn-ghost nav-cta" data-open-commission>Begin a Commission</button>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main>
+
+    <!-- PAGE INTRO + FINDER -->
+    <section class="artisans page-top" id="artisans">
+      <header class="section-head reveal">
+        <p class="eyebrow">For Clients</p>
+        <h1 class="page-title">Find the hands <em>for your heirloom.</em></h1>
+        <p class="section-sub">Every studio is visited in person before it joins the house. Search by city or ZIP, then refine by craft.</p>
+      </header>
+
+      <div class="finder reveal">
+        <form class="finder-bar" id="finder-form" autocomplete="off">
+          <div class="field">
+            <label for="finder-loc">Location</label>
+            <input id="finder-loc" type="text" placeholder="City or ZIP">
+          </div>
+          <div class="field">
+            <label for="finder-radius">Within</label>
+            <select id="finder-radius">
+              <option value="50">50 miles</option>
+              <option value="150" selected>150 miles</option>
+              <option value="500">500 miles</option>
+              <option value="99999">Any distance, we ship nationwide</option>
+            </select>
+          </div>
+          <button class="btn btn-solid" type="submit">Search</button>
+          <button class="btn btn-link" type="button" id="use-location">Use my location</button>
+        </form>
+        <div class="chips" id="chips" role="group" aria-label="Filter by specialty"></div>
+        <p class="finder-status" id="finder-status" aria-live="polite"></p>
+        <div class="results" id="results"></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="experience" id="experience">
+      <header class="section-head reveal">
+        <p class="eyebrow">How It Works</p>
+        <h2>Four steps, <em>one heirloom.</em></h2>
+      </header>
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-num">I</span>
+          <h3>Share your piece</h3>
+          <p>A few photographs and a few words about what it means to you. Our concierge reviews every request personally within one business day.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num">II</span>
+          <h3>Meet your artisan</h3>
+          <p>We introduce you to two or three master upholsterers suited to your piece: its period, its frame, its fabric. You choose who feels right.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num">III</span>
+          <h3>White-glove collection</h3>
+          <p>Blanket-wrapped, custom-crated when needed, fully insured. Follow every mile in your private commission journal.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num">IV</span>
+          <h3>Return, reborn</h3>
+          <p>Delivered to the room it belongs in, placed and unwrapped, with a provenance card recording the work done and by whose hands.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- LOGISTICS -->
+    <section class="logistics" id="logistics">
+      <div class="logistics-intro">
+        <header class="section-head reveal">
+          <p class="eyebrow">White-Glove Logistics</p>
+          <h2>Carried like <em>it's ours.</em></h2>
+          <p class="section-sub">Your artisan may be across town or across the country. Either way, we handle collection, crating, transport and placement.</p>
+        </header>
+        <div class="tiers">
+          <article class="tier reveal">
+            <h3>Atelier Courier</h3>
+            <p>Two-person, blanket-wrapped pickup and delivery within 75 miles of your artisan.</p>
+            <span class="tier-price">from $185</span>
+          </article>
+          <article class="tier tier-featured reveal">
+            <p class="tier-tag">Most chosen</p>
+            <h3>White-Glove Freight</h3>
+            <p>Regional and cross-country transport on dedicated, air-ride trucks. In-room placement on return.</p>
+            <span class="tier-price">from $640</span>
+          </article>
+          <article class="tier reveal">
+            <h3>Museum Crate</h3>
+            <p>Custom-built, climate-controlled crating for antiques, gilt frames and irreplaceable pieces.</p>
+            <span class="tier-price">by quote</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="journal reveal" id="journal">
+        <div class="journal-head">
+          <p class="eyebrow">Commission Journal</p>
+          <h3>Follow your piece</h3>
+          <form id="track-form" class="track-form" autocomplete="off">
+            <label for="track-code" class="sr-only">Commission number</label>
+            <input id="track-code" type="text" placeholder="Commission no., e.g. HH-2041">
+            <button class="btn btn-solid" type="submit">Track</button>
+          </form>
+        </div>
+        <div id="track-result" class="track-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIAL -->
+    <section class="testimonial">
+      <figure class="reveal">
+        <blockquote>“It was my father's chair. When it came home, it smelled of new linen and old leather, and it held me exactly the way it held him.”</blockquote>
+        <figcaption>Eleanor V., Charleston &nbsp;·&nbsp; 1920s Chesterfield wingback, restored by Atelier Moreau</figcaption>
+      </figure>
+    </section>
+
+  </main>
+
+  <footer class="footer footer-slim">
+    <span class="wordmark-mark">H<em>&amp;</em>H</span>
+    <p class="footer-tag">Connecting incredible hands, with your heart.</p>
+    <p class="footer-fine">© <span id="year"></span> Hand &amp; Heirloom &nbsp;·&nbsp; <a href="index.html">Home</a> &nbsp;·&nbsp; <a href="artisans.html">For Artisans</a></p>
+  </footer>
+
+  <dialog class="modal" id="modal">
+    <button class="modal-close" aria-label="Close">×</button>
+    <div class="modal-body" id="modal-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

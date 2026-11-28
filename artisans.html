@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For Artisans — Hand &amp; Heirloom</title>
+  <meta name="description" content="Master upholsterers: join Hand & Heirloom. Commissions suited to your craft, with scheduling and freight handled for you.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="artisan-site">
+
+  <header class="nav" id="nav">
+    <a href="index.html" class="wordmark" aria-label="Hand and Heirloom, home">
+      <span class="wordmark-mark">H<em>&amp;</em>H</span>
+      <span class="wordmark-text">Hand &amp; Heirloom</span>
+    </a>
+    <span class="nav-badge">For Artisans</span>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#why">Why Join</a>
+      <a href="#process">How It Works</a>
+      <a href="clients.html" class="nav-switch">Looking for an artisan? →</a>
+    </nav>
+    <a class="btn btn-ghost nav-cta" href="#apply">Apply to Join</a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <section class="artisan-hero page-top">
+      <div class="artisan-hero-copy">
+        <p class="eyebrow reveal">For Artisans</p>
+        <h1 class="page-title reveal">Your craft, <em>our care.</em></h1>
+        <p class="lede reveal">We bring you clients who value the work, and take care of the scheduling, the freight, the crating and the follow-up, so your hours stay at the bench.</p>
+        <a class="btn btn-solid reveal" href="#apply">Apply to join the house</a>
+      </div>
+      <figure class="artisan-hero-photo reveal">
+        <img src="https://images.unsplash.com/photo-1794741169432-d3a7df245267?w=1400&q=80&auto=format&fit=crop" alt="A carved antique armchair with a green leather seat" width="1400" height="933">
+      </figure>
+    </section>
+
+    <section class="why" id="why">
+      <header class="section-head reveal">
+        <p class="eyebrow">Why Join</p>
+        <h2>Less logistics, <em>more craft.</em></h2>
+      </header>
+      <div class="why-grid">
+        <div class="reveal"><h3>Commissions that fit</h3><p>We match clients to you by period, technique and fabric, so the work that arrives is work you want.</p></div>
+        <div class="reveal"><h3>Freight handled</h3><p>Pickup, crating, insured transport and in-room delivery. You never load a truck.</p></div>
+        <div class="reveal"><h3>Deposits up front</h3><p>Clients pay their deposit before the piece arrives at your studio.</p></div>
+        <div class="reveal"><h3>A profile worthy of you</h3><p>Your studio, your story and your work, presented the way fine craft deserves.</p></div>
+      </div>
+    </section>
+
+    <section class="experience" id="process">
+      <header class="section-head reveal">
+        <p class="eyebrow">How It Works</p>
+        <h2>Joining <em>the house.</em></h2>
+      </header>
+      <ol class="steps steps-3">
+        <li class="step reveal"><span class="step-num">I</span><h3>Apply</h3><p>Tell us about your studio, your training and the pieces you love most.</p></li>
+        <li class="step reveal"><span class="step-num">II</span><h3>Studio visit</h3><p>A member of our team visits in person to see your bench and your work.</p></li>
+        <li class="step reveal"><span class="step-num">III</span><h3>Welcome</h3><p>Your profile goes live and the first introductions begin.</p></li>
+      </ol>
+    </section>
+
+    <section class="guild" id="apply">
+      <div class="guild-copy reveal">
+        <p class="eyebrow">Apply</p>
+        <h2>Request <em>an invitation.</em></h2>
+        <p>Our artisan relations team reads every application and replies within a week.</p>
+      </div>
+      <form class="guild-form reveal" id="guild-form">
+        <div class="field"><label for="g-name">Your name</label><input id="g-name" required></div>
+        <div class="field"><label for="g-studio">Studio</label><input id="g-studio" required></div>
+        <div class="field"><label for="g-city">City</label><input id="g-city" required></div>
+        <div class="field"><label for="g-years">Years at the bench</label><input id="g-years" type="number" min="0" required></div>
+        <div class="field field-wide"><label for="g-email">Email</label><input id="g-email" type="email" required></div>
+        <div class="field field-wide"><label for="g-craft">Tell us about your craft</label><textarea id="g-craft" rows="3"></textarea></div>
+        <button class="btn btn-solid field-wide" type="submit">Request an invitation</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer footer-slim">
+    <span class="wordmark-mark">H<em>&amp;</em>H</span>
+    <p class="footer-tag">Connecting incredible hands, with your heart.</p>
+    <p class="footer-fine">© <span id="year"></span> Hand &amp; Heirloom &nbsp;·&nbsp; <a href="index.html">Home</a> &nbsp;·&nbsp; <a href="clients.html">For Clients</a></p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
