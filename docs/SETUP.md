@@ -7,7 +7,7 @@ Until `js/config.js` is filled in, the site runs in **preview mode** (sample art
 
 Do everything in **Stripe test mode** first. No real money moves until you switch to live keys (step 7).
 
-Allow about an hour. Steps marked *(terminal)* need the Supabase command-line tool. Install it with `brew install supabase/tap/supabase`, or see supabase.com/docs/guides/cli.
+Allow about an hour. Everything is done in the Supabase and Stripe websites; nothing needs installing.
 
 ---
 
@@ -15,7 +15,7 @@ Allow about an hour. Steps marked *(terminal)* need the Supabase command-line to
 
 1. Sign up at supabase.com and create a project. Choose a strong database password and keep it somewhere safe.
 2. Open **SQL Editor**, paste the whole of `supabase/migrations/20261128000000_marketplace.sql`, and run it.
-   - Or *(terminal)*: `supabase link --project-ref <your-ref>` then `supabase db push`.
+   - Or, with the Supabase CLI: `supabase link --project-ref <your-ref>` then `supabase db push`.
 3. **Authentication → URL Configuration**
    - Site URL: `https://bradbuhanan-droid.github.io/hand-and-heirloom/account.html`
    - Redirect URLs: add the same address.
@@ -55,19 +55,24 @@ Your account page now shows the **Concierge** dashboard. From there you approve 
 2. **Connect → Get started**: choose **Platform or marketplace**, with **Express** accounts for your artisans. Fill in the platform profile.
 3. **Developers → API keys**: copy the **Secret key** (`sk_test_…`). You'll set it as a secret in step 5. Never put it in the repo.
 
-## 5. Deploy the server functions *(terminal)*
+## 5. Deploy the server functions
 
-From this folder:
+All in the browser, with nothing to install. Each function is a single file you paste in.
 
-```bash
-supabase link --project-ref <your-ref>
-supabase functions deploy connect-onboarding
-supabase functions deploy create-checkout
-supabase functions deploy stripe-webhook --no-verify-jwt
-supabase secrets set STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://bradbuhanan-droid.github.io/hand-and-heirloom
-```
+1. Supabase → **Edge Functions → Secrets**. Add two secrets:
+   - `STRIPE_SECRET_KEY` = your `sk_test_…` key
+   - `SITE_URL` = `https://bradbuhanan-droid.github.io/hand-and-heirloom`
+2. **Edge Functions → Deploy a new function → Via Editor**. Create these three. For each one, name it exactly as shown, delete the sample code, paste in the whole file from this repo, and choose **Deploy**:
 
-`--no-verify-jwt` is only for the webhook, because Stripe has no sign-in token. That function instead checks Stripe's signature on every message.
+| Function name | Paste this file | Verify JWT |
+|---|---|---|
+| `connect-onboarding` | `supabase/functions/connect-onboarding/index.ts` | On (default) |
+| `create-checkout` | `supabase/functions/create-checkout/index.ts` | On (default) |
+| `stripe-webhook` | `supabase/functions/stripe-webhook/index.ts` | **Off**: open the function's **Details**, turn off "Enforce JWT verification" and save |
+
+The webhook is the only function with JWT verification off, because Stripe has no sign-in token. It checks Stripe's signature on every message instead.
+
+*(Alternatively, with the Supabase CLI: `supabase functions deploy connect-onboarding`, `supabase functions deploy create-checkout`, `supabase functions deploy stripe-webhook --no-verify-jwt`, and `supabase secrets set …`.)*
 
 ## 6. Tell Stripe where to send payment confirmations
 
@@ -79,11 +84,10 @@ Stripe needs **two** webhook endpoints, both pointing at the same address:
 | Payments | Events on your account | `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` |
 | Artisan accounts | Events on Connected accounts | `account.updated` |
 
-Copy each endpoint's **signing secret** (`whsec_…`):
+Copy each endpoint's **signing secret** (`whsec_…`) into Supabase → **Edge Functions → Secrets**:
 
-```bash
-supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_... STRIPE_CONNECT_WEBHOOK_SECRET=whsec_...
-```
+- `STRIPE_WEBHOOK_SECRET` = the Payments endpoint's secret
+- `STRIPE_CONNECT_WEBHOOK_SECRET` = the Artisan accounts endpoint's secret
 
 ## Try the whole flow (test mode)
 

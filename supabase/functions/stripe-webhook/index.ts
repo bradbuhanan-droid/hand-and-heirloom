@@ -3,10 +3,24 @@
 // client's name, contact details and address.
 //
 // Every request is verified with the webhook signing secret, so nobody can
-// fake a "paid" message. Deploy with --no-verify-jwt (Stripe has no user token).
+// fake a "paid" message. Turn OFF "Verify JWT" for this function
+// (Stripe has no user sign-in token; the signature check replaces it).
+//
+// Self-contained so it can be pasted into the Supabase dashboard editor.
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import Stripe from "npm:stripe@17.7.0";
-import { admin, stripe } from "../_shared/common.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+
+const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
+  httpClient: Stripe.createFetchHttpClient(),
+});
+// Service-role client: bypasses Row Level Security. Server-side only.
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL") ?? "",
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  { auth: { persistSession: false } },
+);
 
 // Stripe sends platform events (payments) and Connect events (artisan
 // accounts) from two separate webhook endpoints, each with its own secret.
